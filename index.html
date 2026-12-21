@@ -366,6 +366,48 @@ function star(x, cx, cy, r, c) {
 // يصغّر المحتوى تدريجيًا حتى يدخل في المساحة المتاحة
 function squeeze(avail, plan) { let p; for (let f = 1; f >= .5; f -= .04) { p = plan(f); if (p.h <= avail) return p; } return p; }
 
+// أدوات تصاميم الصور المبتكرة
+// النص لا يأخذ أكثر من حصته من المساحة، حتى تبقى الصورة هي البطل
+function blk(x, d, cw, k, {tmax=12, tl=2, smax=4.6, align='center', b=null, share=.36}={}) {
+  const title = T(d.title), sub = T(d.sub), cap = b ? (b.b - b.t - logoH(k) - 8*k)*share : 999;
+  const tf = title ? fit(x, title, {w:cw, h:Math.min(tmax*1.3*tl*k, cap*.62), max:tmax*k, min:4.5*k, lh:1.25, weight:700, lines:tl, fam:'d'}) : null;
+  const sf = sub ? fit(x, sub, {w:cw - (align === 'center' ? 6*k : 0), h:Math.max(5.5*k, Math.min(16*k, cap - tH(tf, 1.25) - 3*k)), max:smax*k, min:3*k, lh:1.6, weight:400, lines:3}) : null;
+  return {tf, sf, align, h:tH(tf, 1.25) + (sf ? (tf ? 3*k : 0) + tH(sf, 1.6) : 0)};
+}
+function blkDraw(x, o, X, y, P, k) {
+  if (o.tf) { lines(x, o.tf.L, o.tf.s, 1.25, X, y, {w:700, c:P.ink, fam:'d', align:o.align}); y += tH(o.tf, 1.25) + 3*k; }
+  if (o.sf) lines(x, o.sf.L, o.sf.s, 1.6, X, y, {c:P.dim, align:o.align});
+}
+// نص يميل مع البطاقة (الإحداثيات بالنظام الحالي المائل)
+function rtext(x, t, X, Y, rot, {s=4, w=400, c='#000', align='center', fam='a', dir='rtl'}={}) {
+  const p = x.getTransform().transformPoint(new DOMPoint(X, Y));
+  x.save(); x.setTransform(Math.cos(rot), Math.sin(rot), -Math.sin(rot), Math.cos(rot), p.x, p.y); setFont(x, w, s, fam);
+  x.direction = dir; x.textAlign = align; x.textBaseline = 'middle'; x.fillStyle = c; x.fillText(t, 0, 0); x.restore();
+}
+function shadowOn(x, k, a=.4) { x.shadowColor = `rgba(0,0,0,${a})`; x.shadowBlur = 7*k*K; x.shadowOffsetY = 2.2*k*K; }
+function triPath(x, cx, y0, w, h, r) {
+  const L = [cx - w/2, y0], R = [cx + w/2, y0], B = [cx, y0 + h];
+  x.moveTo(cx, y0); x.arcTo(...R, ...B, r); x.arcTo(...B, ...L, r); x.arcTo(...L, ...R, r); x.closePath();
+}
+function archPath(x, X, Y, w, h) { const r = w/2; x.moveTo(X, Y + h); x.lineTo(X, Y + r); x.arc(X + r, Y + r, r, Math.PI, 0); x.lineTo(X + w, Y + h); x.closePath(); }
+function wavy(x, x0, x1, y, amp, len, c, lw, a=1) {
+  x.save(); x.strokeStyle = c; x.lineWidth = lw; x.globalAlpha = a; x.beginPath(); x.moveTo(x0, y);
+  for (let X = x0; X <= x1 + .01; X += .8) x.lineTo(X, y + amp*Math.sin((X - x0)/len*Math.PI*2));
+  x.stroke(); x.restore();
+}
+// حواف الطابع المخرّمة
+function perfPath(x, X, Y, w, h, rr, step) {
+  const C = [[X, Y], [X + w, Y], [X + w, Y + h], [X, Y + h]];
+  x.moveTo(X, Y);
+  for (let e = 0; e < 4; e++) {
+    const [ax, ay] = C[e], [bx, by] = C[(e + 1)%4], len = Math.hypot(bx - ax, by - ay), ux = (bx - ax)/len, uy = (by - ay)/len;
+    const n = Math.max(2, Math.round(len/step)), st = len/n, a = Math.atan2(uy, ux);
+    for (let i = 0; i < n; i++) { const cx = ax + ux*st*(i + .5), cy = ay + uy*st*(i + .5); x.lineTo(cx - ux*rr, cy - uy*rr); x.arc(cx, cy, rr, a + Math.PI, a, true); }
+    x.lineTo(bx, by);
+  }
+  x.closePath();
+}
+
 // كل تصميم: اسمه، هل يحتاج صورة، محتواه الافتراضي، ودالة الرسم
 const PL = {
   frame:{n:'صورة بإطار', pic:1, def:{shape:'arch', title:'صباحكم إدما', sub:'قهوة مختصة تُحضَّر على مهل'},
@@ -402,6 +444,127 @@ const PL = {
       if (sf) { y -= tH(sf, 1.6); lines(x, sf.L, sf.s, 1.6, W/2, y, {c:P.dim}); y -= 3*k; }
       if (tf) { y -= tH(tf, 1.25); lines(x, tf.L, tf.s, 1.25, W/2, y, {w:700, c:P.ink, fam:'d'}); y -= 3*k; }
       if (eb) text(x, eb, W/2, y - 4.5*k, {s:5.2*k, c:P.accent, fam:'r', dir:'ltr'});
+    }},
+  dripper:{n:'مثلث الهوية', pic:1, def:{title:'من البحيرة إلى الكوب', sub:'خطوط المثلث في شعارنا تموّجات بحيرة إدما'},
+    draw(x, d, W, H, P, A, b) {
+      const k = b.k, m = b.m, img = PHOTO || A.sample, cw = W - 2*m; pbg(x, W, H, P, A, k, {gx:.5, gy:.3});
+      const o = blk(x, d, cw, k, {b}), foot = logoH(k) + 8*k, room = b.b - b.t - foot - (o.h ? o.h + 10*k : 0);
+      // مثلث مقلوب بنسبة رمز إدما، حوله خطوط موازية مثل تموّجات البحيرة
+      const R = .78, c = (R/2)/((1 + 2*Math.hypot(.5, R))/2), g = 2.2*k, n = 3;
+      const tw = Math.max(30*k, Math.min(W - 10*k - n*g/c, (room - n*g*R/c)/R)), th = R*tw, ri = c*tw;
+      const y0 = startY(b, th + n*g*R/c + (o.h ? o.h + 10*k : 0), foot) + n*g, cx = W/2, icy = y0 + ri;
+      x.save(); x.beginPath(); triPath(x, cx, y0, tw, th, 3*k); x.clip(); cover(x, img, {x:cx - tw/2, y:y0, w:tw, h:th}, d); x.restore();
+      for (let i = 1; i <= n; i++) { const s = 1 + i*g/ri; x.save(); x.strokeStyle = P.accent; x.globalAlpha = .78 - i*.18; x.lineWidth = .35*k; x.beginPath(); triPath(x, cx, icy - ri*s, tw*s, th*s, 3*k*s); x.stroke(); x.restore(); }
+      blkDraw(x, o, W/2, y0 + th + (R - c)/c*n*g + 10*k, P, k);
+      plogo(x, A, W, b);
+    }},
+  polaroid:{n:'بولارويد', pic:1, def:{title:'لحظة إدما', sub:'شاركنا لحظتك مع كوبك'},
+    draw(x, d, W, H, P, A, b) {
+      const k = b.k, m = b.m, img = PHOTO || A.sample, cw = W - 2*m; pbg(x, W, H, P, A, k, {gx:.5, gy:.35});
+      const title = T(d.title), sub = T(d.sub), foot = logoH(k) + 8*k;
+      const sf = sub ? fit(x, sub, {w:cw - 6*k, h:16*k, max:4.8*k, min:3.2*k, lh:1.6, weight:400, lines:3}) : null, sh = sf ? tH(sf, 1.6) + 10*k : 0;
+      const pw = Math.max(30*k, Math.min(cw*.88, (b.b - b.t - foot - sh)/1.3)), pad = pw*.06, iw = pw - 2*pad, bm = pw*.27, ph = pad + iw + bm;
+      const y = startY(b, ph*1.08 + sh, foot), cx = W/2, cy = y + ph*.54, rot = -3*Math.PI/180;
+      // بطاقة خلفية مائلة للعمق
+      x.save(); x.translate(cx, cy); x.rotate(5*Math.PI/180); shadowOn(x, k, .3); x.fillStyle = '#e6d7bf'; x.fillRect(-pw/2, -ph/2, pw, ph); x.restore();
+      x.save(); x.translate(cx, cy); x.rotate(rot);
+      x.save(); shadowOn(x, k); x.fillStyle = '#f8f2e7'; x.fillRect(-pw/2, -ph/2, pw, ph); x.restore();
+      x.save(); x.beginPath(); x.rect(-pw/2 + pad, -ph/2 + pad, iw, iw); x.clip(); cover(x, img, {x:-pw/2 + pad, y:-ph/2 + pad, w:iw, h:iw}, d); x.restore();
+      if (title) { const f = fit(x, title, {w:iw, h:bm*.8, max:bm*.4, min:3.4*k, lh:1.2, weight:700, lines:2, fam:'d'}), t0 = -ph/2 + pad + iw + (bm - tH(f, 1.2))/2; f.L.forEach((l, i) => rtext(x, l, 0, t0 + f.s*1.2*(i + .5), rot, {s:f.s, w:700, c:'#3b2417', fam:'d'})); }
+      x.save(); x.rotate(4*Math.PI/180); x.fillStyle = 'rgba(232,211,176,.7)'; x.fillRect(-pw*.17, -ph/2 - 4*k, pw*.34, 8*k); x.restore();
+      x.restore();
+      if (sf) lines(x, sf.L, sf.s, 1.6, W/2, y + ph*1.08 + 10*k, {c:P.dim});
+      plogo(x, A, W, b);
+    }},
+  stamp:{n:'طابع بريد', pic:1, def:{eyebrow:'حائل · الشملي', title:'رسالة من إدما', sub:'قهوة مختصة تُحضَّر على مهل'},
+    draw(x, d, W, H, P, A, b) {
+      const k = b.k, m = b.m, img = PHOTO || A.sample, cw = W - 2*m; pbg(x, W, H, P, A, k, {gx:.5, gy:.35});
+      const o = blk(x, d, cw, k, {b}), foot = logoH(k) + 8*k, room = b.b - b.t - foot - (o.h ? o.h + 10*k : 0);
+      const sw = Math.max(30*k, Math.min(cw*.8, room/1.17)), pad = sw*.07, cap = sw*.13, iw = sw - 2*pad, ih = iw*.96, sh = pad + ih + cap;
+      const top = startY(b, sw*.14 + sh + (o.h ? o.h + 10*k : 0), foot) + sw*.11, rot = -2.5*Math.PI/180;
+      x.save(); x.translate(W/2, top + sh/2); x.rotate(rot);
+      const X0 = -sw/2, Y0 = -sh/2;
+      x.save(); shadowOn(x, k, .35); x.fillStyle = '#f8f2e7'; x.beginPath(); perfPath(x, X0, Y0, sw, sh, sw*.02, sw*.065); x.fill(); x.restore();
+      x.save(); x.beginPath(); x.rect(X0 + pad, Y0 + pad, iw, ih); x.clip(); cover(x, img, {x:X0 + pad, y:Y0 + pad, w:iw, h:ih}, d); x.restore();
+      x.save(); x.strokeStyle = 'rgba(59,36,23,.3)'; x.lineWidth = .25*k; x.strokeRect(X0 + pad, Y0 + pad, iw, ih); x.restore();
+      const capY = Y0 + pad + ih + cap/2, eb = T(d.eyebrow);
+      if (eb) { const f = fit(x, eb, {w:iw*.64, h:cap, max:cap*.36, min:2.4*k, lh:1.2, weight:500, lines:1}); rtext(x, f.L[0] || '', X0 + pad + iw, capY, rot, {s:f.s, w:500, c:'#3b2417', align:'right'}); }
+      rtext(x, 'EDMA', X0 + pad, capY, rot, {s:cap*.4, c:'#9b411d', align:'left', fam:'r', dir:'ltr'});
+      // ختم البريد: حلقة المسند وخطوط متموّجة
+      const D = sw*.42, pcx = X0 + sw*.06, pcy = Y0 + sw*.08, mk = D*.34, mh = mk*101.89/134.07;
+      x.globalAlpha = .92; x.drawImage(A.rim, pcx - D/2, pcy - D/2, D, D); x.drawImage(A.mark, pcx - mk/2, pcy - mh/2 + mk*.05, mk, mh);
+      for (let i = 0; i < 4; i++) wavy(x, pcx + D*.56, pcx + D*.56 + sw*.48, pcy - D*.2 + i*D*.13, D*.035, D*.32, P.accent, .35*k, .9);
+      x.restore();
+      blkDraw(x, o, W/2, top + sh + sw*.03 + 10*k, P, k);
+      plogo(x, A, W, b);
+    }},
+  arches:{n:'أقواس', pic:1, def:{title:'صباحكم إدما', sub:'قهوة مختصة تُحضَّر على مهل'},
+    draw(x, d, W, H, P, A, b) {
+      const k = b.k, m = b.m, img = PHOTO || A.sample, cw = W - 2*m; pbg(x, W, H, P, A, k, {gx:.6, gy:.3});
+      const o = blk(x, d, cw, k, {b}), foot = logoH(k) + 8*k, off = 5*k, room = b.b - b.t - foot - (o.h ? o.h + 10*k : 0) - 2*off;
+      const aw = Math.max(30*k, Math.min(cw*.74, room/1.2)), ah = Math.max(aw*.9, Math.min(aw*1.5, room)), ax = W/2 - aw/2;
+      const y = startY(b, ah + 2*off + (o.h ? o.h + 10*k : 0), foot) + off;
+      [[off, -off, .6], [-off, off, .35]].forEach(([dx, dy, a]) => { x.save(); x.strokeStyle = P.accent; x.globalAlpha = a; x.lineWidth = .35*k; x.beginPath(); archPath(x, ax + dx, y + dy, aw, ah); x.stroke(); x.restore(); });
+      x.save(); x.beginPath(); archPath(x, ax, y, aw, ah); x.clip(); cover(x, img, {x:ax, y, w:aw, h:ah}, d); x.restore();
+      x.save(); x.fillStyle = P.accent; x.beginPath(); x.arc(ax + aw + off, y + aw*.32, 3.6*k, 0, Math.PI*2); x.fill(); x.restore();
+      blkDraw(x, o, W/2, y + ah + off + 10*k, P, k);
+      plogo(x, A, W, b);
+    }},
+  split:{n:'ثلاث نوافذ', pic:1, def:{title:'قهوتك بثلاث حكايات', sub:'المحصول، والتحميص، والتحضير'},
+    draw(x, d, W, H, P, A, b) {
+      const k = b.k, m = b.m, img = PHOTO || A.sample, cw = W - 2*m; pbg(x, W, H, P, A, k, {gx:.5, gy:.3});
+      const o = blk(x, d, cw, k, {b}), foot = logoH(k) + 8*k, g = 2.6*k, st = 9*k, sw = (cw - 2*g)/3;
+      const rh = Math.max(30*k, Math.min(cw*1.25, b.b - b.t - foot - (o.h ? o.h + 10*k : 0) - st));
+      const y = startY(b, rh + st + (o.h ? o.h + 10*k : 0), foot), dy = [st, 0, st];
+      x.save(); x.beginPath(); for (let i = 0; i < 3; i++) archPath(x, m + i*(sw + g), y + dy[i], sw, rh); x.clip(); cover(x, img, {x:m, y, w:cw, h:rh + st}, d); x.restore();
+      for (let i = 0; i < 3; i++) tri(x, m + i*(sw + g) + sw/2, y + dy[i] + rh + 4*k, 2.6*k, P.accent);
+      blkDraw(x, o, W/2, y + rh + st + 10*k, P, k);
+      plogo(x, A, W, b);
+    }},
+  magazine:{n:'غلاف مجلة', pic:1, def:{eyebrow:'العدد ١٢ · الشتاء', title:'موسم القهوة الدافئة', sub:'محاصيل جديدة وصلت إدما هذا الأسبوع'},
+    draw(x, d, W, H, P, A, b) {
+      const k = b.k, m = b.m, img = PHOTO || A.sample, c = hexRgb(P.bg), cw = W - 2*m, R = W - m;
+      x.fillStyle = P.bg; x.fillRect(0, 0, W, H); cover(x, img, {x:0, y:0, w:W, h:H}, d);
+      const ms = 20*k*cw/mw(x, 'EDMA', 20*k, 400, 'r'), my = b.t + ms*.38, ly = my + ms*.42;
+      const tg = x.createLinearGradient(0, 0, 0, ly + 16*k); tg.addColorStop(0, rgba(c, .8)); tg.addColorStop(.7, rgba(c, .5)); tg.addColorStop(1, rgba(c, 0)); x.fillStyle = tg; x.fillRect(0, 0, W, ly + 16*k);
+      const o = blk(x, d, cw, k, {tmax:14, tl:3, align:'right', b, share:.5}), top = b.b - logoH(k) - 7*k - o.h;
+      const g0 = Math.max(ly + 8*k, top - 30*k), gr = x.createLinearGradient(0, g0, 0, H);
+      gr.addColorStop(0, rgba(c, 0)); gr.addColorStop(Math.min(.6, Math.max(.2, (top - g0)/(H - g0))), rgba(c, .8)); gr.addColorStop(1, rgba(c, .97));
+      x.fillStyle = gr; x.fillRect(0, g0, W, H - g0);
+      frame(x, W, H, P, 5*k, 3*k);
+      text(x, 'EDMA', W/2, my, {s:ms, c:P.ink, fam:'r', dir:'ltr'});
+      x.save(); x.strokeStyle = P.accent; x.globalAlpha = .7; x.lineWidth = .3*k; x.beginPath(); x.moveTo(m, ly); x.lineTo(R, ly); x.stroke(); x.restore();
+      const eb = T(d.eyebrow);
+      text(x, 'Specialty Coffee · Hail', m, ly + 4.2*k, {s:3.8*k, c:P.accent, fam:'r', dir:'ltr', align:'left'});
+      if (eb) { const f = fit(x, eb, {w:cw*.5, h:6*k, max:3.6*k, min:2.6*k, lh:1.2, weight:500, lines:1}); text(x, f.L[0] || '', R, ly + 4.2*k, {s:f.s, w:500, c:P.ink, align:'right'}); }
+      blkDraw(x, o, R, top, P, k);
+      plogo(x, A, W, b, m + LOGO_W*k/2);
+    }},
+  wave:{n:'نصف ونصف', pic:1, def:{title:'صباحكم إدما', sub:'قهوة مختصة تُحضَّر على مهل'},
+    draw(x, d, W, H, P, A, b) {
+      const k = b.k, m = b.m, img = PHOTO || A.sample, cw = W - 2*m; pbg(x, W, H, P, A, k, {gx:.5, gy:.85});
+      const o = blk(x, d, cw, k, {b}), foot = logoH(k) + 8*k, amp = 3*k, len = W*.55, wy = X => amp*Math.sin(X/len*Math.PI*2);
+      const yw = Math.max(H*.3, Math.min(H*.6, b.b - foot - o.h - 28*k));
+      x.save(); x.beginPath(); x.moveTo(0, 0); x.lineTo(W, 0); for (let X = W; X >= -.01; X -= .8) x.lineTo(X, yw + wy(X)); x.closePath(); x.clip();
+      cover(x, img, {x:0, y:0, w:W, h:yw + amp}, d); x.restore();
+      for (let i = 1; i <= 3; i++) wavy(x, 0, W, yw + i*2.8*k, amp, len, P.accent, .35*k, .75 - i*.18);
+      frame(x, W, H, P, 5*k, 3*k);
+      const t0 = yw + amp + 3*2.8*k + 6*k;
+      blkDraw(x, o, W/2, t0 + Math.max(0, (b.b - foot - t0 - o.h)/2), P, k);
+      plogo(x, A, W, b);
+    }},
+  lens:{n:'دائرة كبيرة', pic:1, def:{title:'حيّاكم في إدما', sub:'قهوة مختصة في قلب الشملي'},
+    draw(x, d, W, H, P, A, b) {
+      const k = b.k, m = b.m, img = PHOTO || A.sample, cw = W - 2*m, R = W - m; pbg(x, W, H, P, A, k, {gx:.85, gy:.75});
+      const o = blk(x, d, cw*.92, k, {align:'right', b}), foot = logoH(k) + 8*k;
+      const D = Math.max(40*k, Math.min(W*1.12, (b.b - foot - o.h - 12*k - b.t)/.94)), top = b.t - .06*D, cx = Math.min(W*.4, D*.38), cy = top + D/2;
+      x.save(); x.beginPath(); x.arc(cx, cy, D/2, 0, Math.PI*2); x.clip(); cover(x, img, {x:cx - D/2, y:top, w:D, h:D}, d); x.restore();
+      [[3.5, .6], [7, .3]].forEach(([r, a]) => { x.save(); x.strokeStyle = P.accent; x.globalAlpha = a; x.lineWidth = .35*k; x.beginPath(); x.arc(cx, cy, D/2 + r*k, 0, Math.PI*2); x.stroke(); x.restore(); });
+      const an = Math.PI*.28, md = Math.min(26*k, D*.26), mx = cx + D/2*Math.cos(an), my = cy + D/2*Math.sin(an);
+      x.save(); x.fillStyle = P.bg; x.beginPath(); x.arc(mx, my, md*.5, 0, Math.PI*2); x.fill(); x.restore();
+      medallion(x, A, mx, my, md, md*.33);
+      blkDraw(x, o, R, top + D + 12*k, P, k);
+      plogo(x, A, W, b, R - LOGO_W*k/2);
     }},
   occasion:{n:'تهنئة', def:{eyebrow:'Eid Mubarak', title:'عيدكم مبارك', sub:'وكل عام وأنتم بخير'},
     draw(x, d, W, H, P, A, b) {
@@ -965,8 +1128,10 @@ const TPL = [
     {k:'zoom', t:'range', l:'تكبير الصورة', min:1, max:3, step:.01, when:hasPic},
     {k:'shape', t:'seg', l:'شكل الإطار', o:[['arch','قوس'],['rect','مستطيل'],['circle','دائرة المسند']], when:isL('frame')},
     {k:'eyebrow', t:'text', l:'سطر لاتيني صغير', ph:'اختياري', presets:['Specialty coffee','Good morning','Slow coffee'], when:isL('full')},
-    {k:'title', t:'text', l:'العنوان', ph:'اتركه فارغًا لصورة بدون نص', presets:['صباحكم إدما','عيدكم مبارك','رمضان كريم','جمعة مباركة','قريبًا'], when:isL('frame','full')},
-    {k:'sub', t:'area', l:'نص فرعي', rows:2, ph:'اختياري', when:isL('frame','full')},
+    {k:'title', t:'text', l:'العنوان', ph:'اتركه فارغًا لصورة بدون نص', presets:['صباحكم إدما','عيدكم مبارك','رمضان كريم','جمعة مباركة','قريبًا'], when:isL('frame','full','dripper','polaroid','stamp','arches','split','magazine','wave','lens')},
+    {k:'sub', t:'area', l:'نص فرعي', rows:2, ph:'اختياري', when:isL('frame','full','dripper','polaroid','stamp','arches','split','magazine','wave','lens')},
+    {k:'eyebrow', t:'text', l:'نص الطابع', ph:'اختياري', presets:['حائل · الشملي','قهوة مختصة','صُنع بحب'], when:isL('stamp')},
+    {k:'eyebrow', t:'text', l:'سطر العدد', ph:'اختياري', presets:['العدد ١٢ · الشتاء','إصدار خاص','عدد رمضان'], when:isL('magazine')},
     {k:'title', t:'text', l:'التهنئة', presets:['عيدكم مبارك','رمضان كريم','جمعة مباركة','يوم التأسيس','اليوم الوطني السعودي','عام سعيد'], when:isL('occasion')},
     {k:'eyebrow', t:'text', l:'سطر لاتيني صغير', ph:'اختياري', presets:['Eid Mubarak','Ramadan Kareem','Founding Day','Saudi National Day','Happy New Year'], when:isL('occasion')},
     {k:'sub', t:'text', l:'سطر تحت التهنئة', ph:'اختياري', presets:['وكل عام وأنتم بخير','تقبّل الله منا ومنكم','دام عزك يا وطن'], when:isL('occasion')},
