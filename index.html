@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>استوديو إدما</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="claude:search" content="أداة داخلية لفريق مقهى إدما تجهّز بطاقات وتصاميم ثابتة بهوية المقهى، ويغيّر الموظف المحتوى فقط: بطاقة إهداء ورد، تصميم A5 بصورة مرفوعة لأي مناسبة، بطاقة سنن الجمعة للضيافة، وبطاقة إهداء رصيد 50 أو 100 أو 200 ريال مع سجل مشترك للتحقق من الرصيد والخصم منه، وبطاقة قهوة اليوم أو محصول الإسبريسو بمقاس A5 أو ستوري. معاينة حيّة وتحميل PNG أو PDF للطباعة على ورق A4. واجهة بنية داكنة بلمسات نحاسية ونقش المسند، تشبه استوديو قوالب أو مولّد بطاقات.">
+<link rel="stylesheet" href="brand.css">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f9efe0,#201410);--deep:light-dark(#f1e1c9,#170e0b);--surface:light-dark(#fff9f1,#2c1b15);--soft:light-dark(#f3e6d4,#38241c);
+  --ink:light-dark(#391c10,#fff3df);--dim:light-dark(#6c4936,#d6bfa9);--accent:light-dark(#9b411d,#edb57b);
+  --button:light-dark(#893c21,#e9b37f);--on-button:light-dark(#fff9ee,#2f1a10);
+  --line:light-dark(#6d361834,#dfac772e);--stroke:light-dark(#9b5c386b,#e2ba8d66);--hover:light-dark(#b8652d16,#ffc58c19);
+  --lit:light-dark(#f1bd772e,#a3592c47);--shade:light-dark(#802b0030,#0c0506b0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 Alexandria,Tahoma,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent;transition:background-color .18s,border-color .18s,color .18s,scale .2s}
+button:active{scale:.97}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+svg{width:22px;height:22px;flex:none}
+[hidden]{display:none!important}
+#app{min-height:100vh;display:grid;grid-template-rows:auto 1fr auto;position:relative;isolation:isolate;
+  background:radial-gradient(ellipse at 22% 40%,var(--lit),transparent 58%),linear-gradient(120deg,var(--bg) 58%,var(--deep))}
+.w{width:min(100% - 2*max(4.5vw,16px),1320px);margin-inline:auto}
+
+/* Header */
+header{border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 82%,transparent)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:84px}
+.brand{display:flex;align-items:center;gap:16px;text-decoration:none;color:inherit}
+#logo{display:block;width:118px;aspect-ratio:314.81/101.89;background:var(--ink);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.brand span:last-child{display:grid;line-height:1.35;border-inline-start:1px solid var(--stroke);padding-inline-start:16px}
+.brand b{font-size:17px;font-weight:600}
+.brand small{font-size:13px;color:var(--dim);font-weight:350}
+.tagline{font:italic 400 22px/1.2 Roman,Georgia,serif;color:var(--accent)}
+nav{display:flex;gap:clamp(8px,2.4vw,40px);overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{position:relative;display:flex;align-items:center;gap:10px;padding:14px 2px 16px;white-space:nowrap;flex:none;text-align:start}
+nav button svg{width:24px;height:24px;color:var(--accent)}
+nav button span{display:grid;line-height:1.4}
+nav button b{font-size:15px;font-weight:480}
+nav button small{font-size:13px;color:var(--dim);font-weight:350}
+nav button:hover b,nav button[aria-pressed=true] b{color:var(--accent)}
+nav button[aria-pressed=true]:after{content:'';position:absolute;bottom:-1px;inset-inline:0;height:2px;border-radius:1px;background:var(--accent)}
+
+/* Work area: the card is the picture, the form sits beside it */
+main{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-areas:"panel stage";gap:clamp(24px,4vw,64px);padding-block:clamp(22px,4vw,48px)}
+.stage{grid-area:stage;display:grid;align-content:start;gap:14px;position:sticky;top:16px}
+.desk{display:grid;place-items:center;min-height:min(72vh,820px);border-radius:28px;padding:clamp(16px,3vw,40px);position:relative;isolation:isolate;overflow:hidden;
+  background:radial-gradient(circle at 50% 45%,var(--lit),transparent 70%),color-mix(in srgb,var(--surface) 55%,transparent);border:1px solid var(--line)}
+.desk.drop{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+#cv{display:block;border-radius:6px;box-shadow:0 22px 60px var(--shade),0 2px 6px var(--shade);touch-action:pan-y}
+#cv.pan{cursor:grab;touch-action:none}
+#cv.pan:active{cursor:grabbing}
+.spec{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:0;font-size:13px;color:var(--dim)}
+.spec b{color:var(--accent);font-weight:500}
+.panel{grid-area:panel;display:grid;align-content:start;gap:22px}
+.eyebrow{display:flex;align-items:center;gap:12px;margin:0;color:var(--accent);font-size:15px;font-weight:450}
+.eyebrow svg{width:18px;height:18px}
+.eyebrow:after{content:'';height:1px;width:48px;background:var(--stroke)}
+h1{margin:0;font-size:clamp(34px,4vw,50px);line-height:1.2;font-weight:650}
+.hint{margin:-8px 0 0;color:var(--dim);font-weight:350;font-size:16px;line-height:1.85;max-width:56ch}
+form{display:grid;gap:18px}
+.f{display:grid;gap:8px}
+.f>label,.f>.lab{font-size:14px;font-weight:450;color:var(--dim);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.f input[type=text],.f input[type=number],.f input[type=date],.f textarea{width:100%;font-size:16px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 16px;outline:none;color:var(--ink)}
+.f input[type=text],.f input[type=number],.f input[type=date]{height:52px}
+.f textarea{resize:vertical;line-height:1.75;min-height:96px}
+.f input:focus,.f textarea:focus{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.f ::placeholder{color:var(--dim);opacity:.75;font-size:14px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:46px;padding:0 18px;border-radius:14px;border:1px solid var(--stroke);font-size:15px;font-weight:450;flex:1 1 auto}
+.seg button:hover{border-color:var(--accent);background:var(--hover)}
+.seg button[aria-pressed=true]{background:var(--button);border-color:var(--button);color:var(--on-button)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips button{min-height:40px;padding:0 14px;border-radius:40px;border:1px solid var(--line);font-size:13.5px;color:var(--dim)}
+.chips button:hover{color:var(--accent);border-color:var(--accent)}
+.row{display:flex;gap:8px;align-items:stretch}
+.row input{flex:1}
+.mini{min-height:52px;padding:0 16px;border-radius:14px;border:1px solid var(--stroke);font-size:14px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.mini:hover{border-color:var(--accent);background:var(--hover)}
+.mini svg{width:18px;height:18px;color:var(--accent)}
+.file{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:14px;border:1px dashed var(--stroke);cursor:pointer;font-size:15px;padding:0 16px;flex:1}
+.file:hover,.file:focus-within{border-color:var(--accent);background:var(--hover)}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.file svg{color:var(--accent)}
+input[type=range]{width:100%;height:44px;accent-color:var(--accent);background:none}
+.tog{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--dim);cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--accent)}
+.note{margin:-4px 0 0;font-size:13px;color:var(--dim);opacity:.85}
+.actions{display:flex;flex-wrap:wrap;gap:10px;padding-top:18px;border-top:1px solid var(--line)}
+.actions button{min-height:54px;border-radius:16px;padding:0 22px;font-size:15px;font-weight:520;display:flex;align-items:center;justify-content:center;gap:10px}
+.actions svg{width:20px;height:20px}
+#png{background:var(--button);color:var(--on-button);flex:1 1 200px}
+#png:hover{background:var(--accent)}
+#pdf{border:1px solid var(--stroke);flex:1 1 180px}
+#pdf:hover,#reset:hover{border-color:var(--accent);background:var(--hover)}
+#reset{border:1px solid transparent;color:var(--dim);font-weight:400}
+.paper{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--dim);width:100%}
+.paper .seg{flex:1}
+.paper .seg button{min-height:42px;font-size:14px}
+button.busy{opacity:.6;pointer-events:none}
+footer{border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg) 82%,transparent)}
+.base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-block:22px;font-size:13px;color:var(--dim)}
+#toast{position:fixed;bottom:24px;left:50%;translate:-50% 0;background:var(--button);color:var(--on-button);padding:12px 22px;border-radius:40px;font-size:14px;font-weight:500;box-shadow:0 10px 30px var(--shade);opacity:0;pointer-events:none;transition:opacity .25s,translate .25s;z-index:9}
+#toast.on{opacity:1;translate:-50% -6px}
+dialog{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:24px;padding:22px;width:min(560px,94vw);max-height:92dvh;box-shadow:0 22px 90px #0d060560}
+dialog::backdrop{background:#1a0c077a;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+dialog .dh{display:flex;justify-content:space-between;align-items:center;gap:12px}
+dialog .dh b{font-size:19px;font-weight:580}
+dialog p{color:var(--dim);font-size:14px;margin:8px 0 14px}
+dialog img{width:100%;height:auto;border-radius:10px;display:block}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--stroke);display:grid;place-items:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.f input[type=tel]{width:100%;height:52px;font-size:16px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 16px;outline:none;color:var(--ink)}
+.f input[disabled],.seg button:disabled,.mini:disabled{opacity:.5;cursor:not-allowed}
+.primary2{background:var(--button);color:var(--on-button);min-height:52px;border-radius:14px;padding:0 20px;font-size:15px;font-weight:520;display:flex;align-items:center;justify-content:center;gap:8px}
+.primary2:hover{background:var(--accent)}
+.primary2:disabled{opacity:.5;cursor:not-allowed}
+.danger{color:light-dark(#a3261b,#ff9f8f)}
+.regbox{display:grid;gap:14px;padding:18px;border-radius:18px;border:1px solid var(--stroke);background:color-mix(in srgb,var(--surface) 60%,transparent)}
+.regbox h2,.check h2,.list h2{margin:0;font-size:18px;font-weight:580;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.regbox h2 svg{color:var(--accent)}
+.regbox p{margin:0;color:var(--dim);font-size:14px;line-height:1.8}
+.pill{display:inline-flex;align-items:center;min-height:28px;padding:0 12px;border-radius:30px;font-size:13px;font-weight:500;border:1px solid currentColor;white-space:nowrap}
+.pill.on{color:var(--accent)}
+.pill.used{color:var(--dim)}
+.pill.bad{color:light-dark(#a3261b,#ff9f8f)}
+.ry{width:.74em;height:.83em;flex:none}
+.money{display:inline-flex;align-items:center;gap:.22em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.code{direction:ltr;unicode-bidi:isolate;font-weight:500;letter-spacing:.02em}
+/* سجل الرصيد */
+.reg{padding-block:clamp(22px,4vw,48px);display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:none;gap:clamp(20px,3vw,32px);align-content:start}
+.reg .head{display:grid;gap:12px}
+.reg .head .hint{margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.stats div{background:color-mix(in srgb,var(--surface) 72%,var(--bg));padding:18px 20px;display:grid;gap:4px;align-content:start}
+.stats small{font-size:13px;color:var(--dim)}
+.stats b{font-size:clamp(24px,3vw,38px);font-weight:600;line-height:1.25}
+.stats div:first-child b{color:var(--accent)}
+.regGrid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(20px,3vw,40px);align-items:start}
+.check{display:grid;gap:16px;padding:clamp(18px,2.4vw,26px);border-radius:24px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 55%,transparent);position:sticky;top:16px}
+.check form{display:flex;gap:8px}
+.check input,.tools2 input{flex:1;min-width:0;height:52px;font-size:16px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:0 16px;outline:none;color:var(--ink)}
+.check input:focus,.tools2 input:focus{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+#chkCode{text-transform:uppercase;letter-spacing:.04em}
+.found{display:grid;gap:14px}
+.fhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.fhead .code{font-size:18px}
+.bal{font-size:clamp(40px,5vw,58px);font-weight:620;color:var(--accent);line-height:1.15}
+.found .sub{margin:-8px 0 0;color:var(--dim);font-size:14px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:0;padding:14px 0;border-block:1px solid var(--line)}
+.facts dt{font-size:12.5px;color:var(--dim)}
+.facts dd{margin:0;font-size:15px;font-weight:480;overflow-wrap:anywhere}
+.found h3{margin:0;font-size:15px;font-weight:500;color:var(--dim)}
+.uses{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.uses li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:var(--soft)}
+.uses li span:nth-child(2),.uses li span:nth-child(3){color:var(--dim)}
+.act{display:grid;gap:12px;padding-top:4px}
+.act .row{flex-wrap:wrap}
+.act .row input{flex:1 1 140px}
+.act input{height:52px;font-size:16px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:0 16px;outline:none;color:var(--ink)}
+.act label{font-size:14px;color:var(--dim)}
+.miss{padding:16px;border-radius:14px;background:var(--soft);color:var(--dim);font-size:14px;margin:0}
+.list{display:grid;gap:14px}
+.tools2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.tools2 input{flex:1 1 220px}
+.tools2 .seg{flex:1 1 320px}
+.tools2 .seg button{min-height:44px;font-size:14px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{font-size:13px;color:var(--dim);font-weight:450;text-align:start;padding:10px 12px;border-bottom:1px solid var(--stroke);white-space:nowrap}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr{cursor:pointer}
+tbody tr:hover,tbody tr[aria-selected=true]{background:var(--hover)}
+tbody tr:focus-visible{outline-offset:-2px}
+.empty{padding:36px 12px;text-align:center;color:var(--dim)}
+#ask .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+#ask .btns button{flex:1 1 160px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 4px;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--dim);font-size:13px;white-space:normal}.stack td:empty{display:none}}
+@media(max-width:900px){
+  .regGrid{grid-template-columns:minmax(0,1fr)}
+  .check{position:static}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:900px){
+  main{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "panel"}
+  .stage{position:static}
+  .desk{min-height:0;border-radius:22px}
+  .tagline{display:none}
+}
+@media(max-width:560px){
+  .bar{min-height:70px}
+  #logo{width:92px}
+  .brand{gap:12px}
+  .brand span:last-child{padding-inline-start:12px}
+  .brand b{font-size:15px}
+  nav{gap:6px;margin-inline:-4px}
+  nav button{flex-direction:column;gap:4px;padding:10px 10px 12px;text-align:center}
+  nav button small{display:none}
+  nav button b{font-size:13px}
+  .desk{padding:14px}
+  .seg button{padding:0 12px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="bar w">
+      <a class="brand" href="#flowers"><span id="logo" role="img" aria-label="إدما"></span><span><b>استوديو إدما</b><small>قوالب الفريق الجاهزة</small></span></a>
+      <span class="tagline" dir="ltr">Edma studio</span>
+    </div>
+    <nav id="tabs" class="w" aria-label="القوالب"></nav>
+  </header>
+  <main class="w" id="work">
+    <section class="stage" aria-label="المعاينة">
+      <div class="desk" id="desk"><canvas id="cv" role="img" aria-label="معاينة البطاقة"></canvas></div>
+      <p class="spec" id="spec"></p>
+    </section>
+    <section class="panel">
+      <p class="eyebrow" id="eye"></p>
+      <h1 id="name"></h1>
+      <p class="hint" id="hint"></p>
+      <form id="form" autocomplete="off"></form>
+      <p class="note">المحتوى الظاهر مثال، اكتب مكانه ما تحتاجه. كل شيء غيره ثابت بهوية إدما.</p>
+      <div class="actions">
+        <button id="png" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>تحميل صورة PNG</button>
+        <button id="pdf" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7Z"/></svg>ملف PDF للطباعة</button>
+        <button id="reset" type="button">إعادة القالب</button>
+        <div class="paper" id="paperRow"><span>ورق الطباعة</span><div class="seg" id="paper"></div></div>
+      </div>
+    </section>
+  </main>
+  <main class="w reg" id="regView" hidden>
+    <div class="head">
+      <p class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1 3h9l-4.5 7zm13 0h9l-4.5 7zM7.5 14h9L12 21z"/></svg>سجل مشترك لكل الفريق</p>
+      <h1>سجل بطاقات الرصيد</h1>
+      <p class="hint">تُسجَّل كل بطاقة رصيد هنا عند استلام المبلغ. عند الاستخدام يكتب الكاشير رقم البطاقة، يتحقق من رصيدها، ويخصم قيمة الطلب.</p>
+    </div>
+    <div class="stats" id="stats"></div>
+    <p class="miss" id="regNote" hidden></p>
+    <div class="regGrid">
+      <section class="check" aria-labelledby="chkHead">
+        <h2 id="chkHead">التحقق من بطاقة</h2>
+        <form id="chk" autocomplete="off"><input id="chkCode" type="text" dir="ltr" placeholder="ED-XXXX-XXXX" autocapitalize="characters" spellcheck="false" aria-label="رقم البطاقة"><button class="primary2" type="submit">تحقق</button></form>
+        <div class="found" id="foundInfo"></div>
+        <div class="act" id="foundAct"></div>
+      </section>
+      <section class="list" aria-labelledby="regListHead">
+        <div class="tools2"><h2 id="regListHead">كل البطاقات</h2><button type="button" class="mini" id="csv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>تصدير Excel</button></div>
+        <div class="tools2"><input id="regQ" type="search" placeholder="ابحث بالاسم أو رقم البطاقة أو الجوال" aria-label="بحث في السجل"><div class="seg" id="regF" role="group" aria-label="تصفية"></div></div>
+        <div class="scroll"><table class="stack" id="regTable"><thead><tr><th>رقم البطاقة</th><th>إلى</th><th>المبلغ</th><th>المتبقي</th><th>الحالة</th><th>الإصدار</th></tr></thead><tbody id="regRows"></tbody></table></div>
+      </section>
+    </div>
+  </main>
+  <footer><div class="base w"><span>إدما للقهوة المختصة · الشملي، حائل</span><span dir="ltr">@EDMA.1</span></div></footer>
+</div>
+<dialog id="fallback" aria-labelledby="fbHead">
+  <div class="dh"><b id="fbHead">احفظ البطاقة</b><button class="x" id="fbClose" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <p>الحفظ المباشر غير متاح هنا. اضغط مطولًا على الصورة (أو الزر الأيمن للفأرة) واختر حفظ الصورة.</p>
+  <img id="fbImg" alt="البطاقة الجاهزة">
+</dialog>
+<dialog id="ask" aria-labelledby="askHead">
+  <div class="dh"><b id="askHead"></b><button class="x" id="askClose" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <p id="askText"></p>
+  <div class="btns" id="askBtns"></div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="brand.js"></script>
+<script>
+{
+/* ============ الهوية ============ */
+const E = window.EDMA;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DPI = 300, MM = DPI / 25.4;
+
+// ألوان البطاقة: داكن = هوية المنيو الليلية، فاتح = هوية المنيو النهارية
+const PAL = {
+  dark: {bg:'#201410', deep:'#120a07', ink:'#fff3df', dim:'#d6bfa9', accent:'#edb57b', brass:'#ca925c', line:'rgba(226,186,141,.34)', lit:[163,89,44,.5], logo:'#f8f2e8', mark:'#e9b37f', grain:.07},
+  light:{bg:'#f9efe0', deep:'#ecd6b6', ink:'#391c10', dim:'#6c4936', accent:'#9b411d', brass:'#a95e2d', line:'rgba(109,54,24,.32)', lit:[241,189,119,.38], logo:'#391c10', mark:'#653d23', grain:.05}
+};
+const RIYAL_D = 'M699.62,1113.02h0c-20.06,44.48-33.32,92.75-38.4,143.37l424.51-90.24c20.06-44.47,33.31-92.75,38.4-143.37l-424.51,90.24Z M1085.73,895.8c20.06-44.47,33.32-92.75,38.4-143.37l-330.68,70.33v-135.2l292.27-62.11c20.06-44.47,33.32-92.75,38.4-143.37l-330.68,70.27V66.13c-50.67,28.45-95.67,66.32-132.25,110.99v403.35l-132.25,28.11V0c-50.67,28.44-95.67,66.32-132.25,110.99v525.69l-295.91,62.88c-20.06,44.47-33.33,92.75-38.42,143.37l334.33-71.05v170.26l-358.3,76.14c-20.06,44.47-33.32,92.75-38.4,143.37l375.04-79.7c30.53-6.35,56.77-24.4,73.83-49.24l68.78-101.97v-.02c7.14-10.55,11.3-23.27,11.3-36.97v-149.98l132.25-28.11v270.4l424.53-90.28Z';
+const RIYAL = new Path2D(RIYAL_D);
+const RIYAL_SVG = `<svg class="ry" viewBox="0 0 1124.14 1256.39" aria-hidden="true"><path fill="currentColor" d="${RIYAL_D}"/></svg><span class="sr">ريال</span>`;
+const TRIO = new Path2D('M1 3h9l-4.5 7zm13 0h9l-4.5 7zM7.5 14h9L12 21z');
+
+/* ============ أيقونات الواجهة ============ */
+const ICON = {
+  flowers:'<path d="M12 21v-8.5M12 12.5c-3.6 0-6-2.7-6-6.6V3l3 2 3-3 3 3 3-2v2.9c0 3.9-2.4 6.6-6 6.6ZM12 18.5c-1.8-2.5-4.4-3.2-7-2.6 1 2.9 3.8 4.3 7 3.6Zm0 0c1.8-2.5 4.4-3.2 7-2.6-1 2.9-3.8 4.3-7 3.6Z"/>',
+  photo:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="8.8" r="1.6"/>',
+  friday:'<path d="M5 21v-9.2C5 8.6 8 6.4 12 4.8c4 1.6 7 3.8 7 7V21ZM12 4.8V2M9.5 21v-4a2.5 2.5 0 0 1 5 0v4M2.5 21h19"/>',
+  gift:'<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8C9.2 8 7 7.1 7 5.3 7 3.6 9 3 10.2 4.2 11.4 5.4 12 8 12 8Zm0 0c2.8 0 5-.9 5-2.7C17 3.6 15 3 13.8 4.2 12.6 5.4 12 8 12 8Z"/>',
+  trio:'<path fill="currentColor" stroke="none" d="M1 3h9l-4.5 7zm13 0h9l-4.5 7zM7.5 14h9L12 21z"/>',
+  coffee:'<path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6Zm13 1h1.5a2.5 2.5 0 0 1 0 5H17M8 2.5c-1 1.2 1 1.8 0 3m4-3c-1 1.2 1 1.8 0 3M3 22h15"/>',
+  registry:'<path d="M5 3h11l3 3v15H5ZM15 3v4h4M8 11h8M8 15h8M8 19h5"/>',
+  upload:'<path d="M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5"/>',
+  refresh:'<path d="M20 5v5h-5M20 10a8.5 8.5 0 1 0 1 6"/>'
+};
+const icon = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+
+/* ============ محتوى ثابت ============ */
+const SUNAN = [
+  'الاغتسال والتطيّب',
+  'لبس أحسن الثياب',
+  'السواك',
+  'التبكير إلى الصلاة والمشي إليها',
+  'الإنصات للخطبة',
+  'قراءة سورة الكهف',
+  'الإكثار من الصلاة على النبي ﷺ',
+  'تحرّي ساعة الإجابة بالدعاء'
+];
+const HADITH = {
+  salawat:{label:'فضل الصلاة على النبي ﷺ', big:'اللهم صلِّ وسلِّم على نبينا محمد', text:'«إنَّ مِن أفضلِ أيامِكم يومَ الجمعة … فأكثِروا عليَّ من الصلاةِ فيه، فإنَّ صلاتَكم معروضةٌ عليَّ»', src:'رواه أبو داود'},
+  kahf:{label:'نورٌ ما بين الجمعتين', text:'«مَن قرأ سورةَ الكهفِ في يومِ الجمعةِ أضاءَ له من النورِ ما بينَ الجمعتَين»', src:'رواه الحاكم والبيهقي، وصحّحه الألباني'},
+  hour:{label:'ساعة الإجابة', text:'«فيه ساعةٌ لا يوافقُها عبدٌ مسلمٌ وهو قائمٌ يصلّي، يسألُ اللهَ تعالى شيئًا إلا أعطاه إيّاه»', src:'متفق عليه', extra:'وأرجاها آخر ساعة بعد العصر'}
+};
+
+/* ============ أدوات مساعدة ============ */
+const pad = n => String(n).padStart(2, '0');
+const isoLocal = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const plusMonths = m => { const d = new Date(); d.setMonth(d.getMonth() + m); return isoLocal(d); };
+const showDate = s => { const [y,m,d] = String(s||'').split('-'); return y && m && d ? `${d}/${m}/${y}` : ''; };
+const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode = () => { const r = n => Array.from({length:n}, () => CODE_CH[Math.floor(Math.random()*CODE_CH.length)]).join(''); return `ED-${r(4)}-${r(4)}`; };
+const arDate = s => { const [y, m, dd] = String(s||'').split('-').map(Number); if (!y) return ''; try { return new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', {weekday:'long', day:'numeric', month:'long', year:'numeric'}).format(new Date(y, m-1, dd)); } catch { return showDate(s); } };
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const hexRgb = h => [1,3,5].map(i => parseInt(h.slice(i, i+2), 16));
+
+/* ============ أدوات الرسم (الوحدات بالمليمتر) ============ */
+let K = 1;                      // بكسل لكل مليمتر في الرسم الحالي
+const FAM = {a:'Alexandria, Tahoma, sans-serif', r:'Roman, Georgia, serif'};
+function setFont(x, w, s, fam='a') { x.font = `${fam==='r' ? 'italic ' : ''}${w} ${s*K}px ${FAM[fam]}`; }
+function mw(x, t, s, w=400, fam='a') { x.save(); x.setTransform(1,0,0,1,0,0); setFont(x, w, s, fam); const v = x.measureText(t).width / K; x.restore(); return v; }
+// يكتب نصًا بحجمه الحقيقي بالبكسل، ثم يعيد التحويل
+function text(x, t, X, Y, {s=4, w=400, c='#000', align='center', fam='a', dir='rtl'}={}) {
+  x.save(); x.setTransform(1,0,0,1,0,0); setFont(x, w, s, fam);
+  x.direction = dir; x.textAlign = align; x.textBaseline = 'middle'; x.fillStyle = c;
+  x.fillText(t, X*K, Y*K); x.restore();
+}
+function wrap(x, str, s, maxW, w=400) {
+  const out = [];
+  for (const para of String(str||'').split('\n')) {
+    const words = para.trim().split(/\s+/).filter(Boolean);
+    if (!words.length) continue;
+    let line = words[0];
+    for (const wd of words.slice(1)) { const t = line + ' ' + wd; if (mw(x, t, s, w) <= maxW) line = t; else { out.push(line); line = wd; } }
+    out.push(line);
+  }
+  return out;
+}
+// أكبر خط يتسع للنص داخل المساحة
+function fit(x, str, {w, h, max, min, lh=1.6, weight=500, lines=99}) {
+  for (let s = max; s >= min; s -= .15) {
+    const L = wrap(x, str, s, w, weight);
+    if (L.length <= lines && L.length*s*lh <= h && Math.max(0, ...L.map(l => mw(x, l, s, weight))) <= w) return {s, L};
+  }
+  return {s:min, L:wrap(x, str, min, w, weight).slice(0, lines)};
+}
+function lines(x, L, s, lh, X, top, o) { L.forEach((l, i) => text(x, l, X, top + s*lh*(i+.5), {s, ...o})); }
+// مقاطع بأنماط مختلفة في سطر واحد، بالترتيب من اليمين
+function runs(x, items, X, Y, align='center', gap=1.6) {
+  const ws = items.map(r => mw(x, r.t, r.s, r.w||400, r.fam));
+  const total = ws.reduce((a, b) => a + b, 0) + gap*(items.length-1);
+  let right = align==='center' ? X + total/2 : align==='right' ? X : X + total;
+  items.forEach((r, i) => { text(x, r.t, right, Y, {s:r.s, w:r.w||400, c:r.c, align:'right', fam:r.fam, dir:r.dir||'rtl'}); right -= ws[i] + gap; });
+  return total;
+}
+function ground(x, W, H, P, gx=.25, gy=.3) {
+  x.fillStyle = P.bg; x.fillRect(0, 0, W, H);
+  const r = Math.hypot(W, H)*.8, g = x.createRadialGradient(W*gx, H*gy, 0, W*gx, H*gy, r);
+  g.addColorStop(0, rgba(P.lit, P.lit[3])); g.addColorStop(1, rgba(P.lit, 0));
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const d = hexRgb(P.deep), l = x.createLinearGradient(0, 0, W, H);
+  l.addColorStop(.45, rgba(d, 0)); l.addColorStop(1, rgba(d, .9));
+  x.fillStyle = l; x.fillRect(0, 0, W, H);
+  x.save(); x.setTransform(1,0,0,1,0,0); x.globalAlpha = P.grain; x.globalCompositeOperation = 'overlay';
+  x.fillStyle = x.createPattern(GRAIN, 'repeat'); x.fillRect(0, 0, x.canvas.width, x.canvas.height); x.restore();
+}
+function ripple(x, img, X, Y, size, rot, alpha) {
+  x.save(); x.globalAlpha = alpha; x.translate(X, Y); x.rotate(rot*Math.PI/180); x.drawImage(img, -size/2, -size/2, size, size); x.restore();
+}
+function frame(x, W, H, P, inset, r=3) { x.save(); x.strokeStyle = P.line; x.lineWidth = .3; x.beginPath(); x.roundRect(inset, inset, W-2*inset, H-2*inset, r); x.stroke(); x.restore(); }
+function medallion(x, A, cx, cy, D, markW) {
+  x.drawImage(A.rim, cx-D/2, cy-D/2, D, D);
+  const mh = markW*101.89/134.07; x.drawImage(A.mark, cx-markW/2, cy-mh/2+markW*.05, markW, mh);
+}
+function divider(x, cx, y, P, half=14) {
+  x.save(); x.strokeStyle = P.line; x.lineWidth = .3;
+  x.beginPath(); x.moveTo(cx-half, y); x.lineTo(cx-4, y); x.moveTo(cx+4, y); x.lineTo(cx+half, y); x.stroke();
+  x.fillStyle = P.accent; x.translate(cx-2.6, y-2.6); x.scale(5.2/24, 5.2/24); x.fill(TRIO); x.restore();
+}
+function tri(x, cx, cy, s, c) { const h = s*.78; x.fillStyle = c; x.beginPath(); x.moveTo(cx-s/2, cy-h/2); x.lineTo(cx+s/2, cy-h/2); x.lineTo(cx, cy+h/2); x.closePath(); x.fill(); }
+function logo(x, A, cx, y, w, word=false) { const h = w*101.89/(word ? 163 : 314.81); x.drawImage(word ? A.word : A.logo, cx-w/2, y, w, h); return h; }
+function riyal(x, X, Y, h, c) { x.save(); x.fillStyle = c; x.translate(X, Y); const k = h/1256.39; x.scale(k, k); x.fill(RIYAL); x.restore(); return 1124.14*h/1256.39; }
+
+/* ============ القوالب ============ */
+// لإضافة قالب جديد: أضف عنصرًا لهذه القائمة (حقوله + قيمه الافتراضية + دالة الرسم)
+const STYLE = {k:'style', t:'seg', l:'النمط', o:[['dark','داكن'],['light','فاتح']]};
+const TPL = [
+{
+  id:'flowers', name:'إهداء ورد', tab:'إهداء ورد', eye:'بطاقة تُرفق مع الورد', file:'edma-flowers',
+  hint:'اكتب نص الإهداء واسم المُهدي فقط. الإطار والشعار ونقش المسند ثابتة.',
+  size:() => [95, 135], sizeName:'95 × 135 مم',
+  fields:[
+    {k:'to', t:'text', l:'إلى', ph:'اسم المُهدى إليه (اختياري)'},
+    {k:'msg', t:'area', l:'نص الإهداء', rows:3, presets:['ورد لقلبك الطيب','شكرًا لأنك موجود','ألف مبروك، والقادم أجمل','سلامتك، ما تشوف شر','حمدًا لله على السلامة','كل عام وأنت بخير']},
+    {k:'from', t:'text', l:'من', ph:'اسم المُهدي'},
+    STYLE
+  ],
+  def:() => ({to:'نورة', msg:'ورد لقلبك الطيب، وكل عام وأنتِ بخير', from:'عبدالله', style:'dark'}),
+  draw(x, d, W, H, P, A) {
+    ground(x, W, H, P, .3, .2);
+    ripple(x, A.ripple, 8, H-18, 92, -14, .16);
+    ripple(x, A.ripple, W-6, 8, 70, 166, .09);
+    frame(x, W, H, P, 5);
+    medallion(x, A, W/2, 24, 30, 10);
+    let top = 45;
+    if (d.to.trim()) { runs(x, [{t:'إلى', s:3.3, c:P.dim}, {t:d.to.trim(), s:4.8, w:600, c:P.accent}], W/2, 47); top = 53; }
+    const f = fit(x, d.msg, {w:72, h:94-top, max:7.6, min:3.2, lh:1.65, weight:500});
+    lines(x, f.L, f.s, 1.65, W/2, top + (94-top-f.L.length*f.s*1.65)/2, {w:500, c:P.ink});
+    divider(x, W/2, 100, P, 13);
+    if (d.from.trim()) runs(x, [{t:'من', s:3.3, c:P.dim}, {t:d.from.trim(), s:5, w:600, c:P.accent}], W/2, 108);
+    logo(x, A, W/2, 115.5, 14.5, true);
+  }
+},
+{
+  id:'photo', name:'تصميم A5 بصورة', tab:'صورة A5', eye:'لأي مناسبة', file:'edma-a5',
+  hint:'ارفع الصورة واختر شكل الإطار واكتب العنوان. اسحب الصورة داخل المعاينة لتحريكها.',
+  size:d => d.orient==='land' ? [210, 148] : [148, 210], sizeName:'A5',
+  fields:[
+    {k:'img', t:'image', l:'الصورة'},
+    {k:'zoom', t:'range', l:'تكبير الصورة', min:1, max:3, step:.01},
+    {k:'frame', t:'seg', l:'شكل الإطار', o:[['rect','مستطيل'],['arch','قوس'],['circle','دائرة المسند'],['full','كامل الصفحة']]},
+    {k:'orient', t:'seg', l:'الاتجاه', o:[['port','طولي'],['land','عرضي']]},
+    {k:'title', t:'text', l:'العنوان', ph:'اتركه فارغًا لصورة بدون نص', presets:['عيدكم مبارك','رمضان كريم','جمعة مباركة','يوم التأسيس','اليوم الوطني السعودي','أهلًا بالشتاء','قريبًا']},
+    {k:'sub', t:'area', l:'نص فرعي', rows:2, ph:'اختياري'},
+    STYLE
+  ],
+  def:() => ({zoom:1, ox:0, oy:0, frame:'rect', orient:'port', title:'حكاية أكوابنا', sub:'حول أكوابنا يلتفّ خط المسند، كتابة الجزيرة العربية القديمة', style:'dark'}),
+  draw(x, d, W, H, P, A) {
+    const img = PHOTO || A.sample, land = d.orient==='land', title = d.title.trim(), sub = d.sub.trim();
+    ground(x, W, H, P, land ? .7 : .3, .25);
+    const m = 10;
+    if (d.frame === 'full') {
+      const b = {x:0, y:0, w:W, h:H}; cover(x, img, b, d);
+      const g = x.createLinearGradient(0, H*.42, 0, H), c = hexRgb(P.bg);
+      g.addColorStop(0, rgba(c, 0)); g.addColorStop(.55, rgba(c, .72)); g.addColorStop(1, rgba(c, .96));
+      x.fillStyle = g; x.fillRect(0, H*.42, W, H*.58);
+      const lw = land ? 34 : 30, lh = lw*101.89/314.81;
+      logo(x, A, W/2, H-m-lh, lw);
+      let y = H - m - lh - 7;
+      if (sub) { const f = fit(x, sub, {w:W-2*m-20, h:18, max:4.6, min:3.2, lh:1.6, weight:400, lines:3}); y -= f.L.length*f.s*1.6; lines(x, f.L, f.s, 1.6, W/2, y, {c:P.dim}); y -= 3; }
+      if (title) { const f = fit(x, title, {w:W-2*m-10, h:16, max:land ? 14 : 12.5, min:6, lh:1.3, weight:650, lines:1}); text(x, f.L[0]||'', W/2, y - f.s*.75, {s:f.s, w:650, c:P.ink}); }
+      return;
+    }
+    let box, tx;
+    if (land) {
+      box = {x:m, y:m, w:W*.56, h:H-2*m};
+      tx = {l:box.x+box.w+12, r:W-m-2};
+    } else {
+      const tf = title ? fit(x, title, {w:W-2*m-8, h:14, max:12, min:6, lh:1.3, weight:650, lines:1}) : null;
+      const sf = sub ? fit(x, sub, {w:W-2*m-18, h:15, max:4.4, min:3.2, lh:1.6, weight:400, lines:3}) : null;
+      const textH = (tf ? tf.s*1.3 : 0) + (sf ? 2.5 + sf.L.length*sf.s*1.6 : 0);
+      const foot = 8.2 + 7;
+      box = {x:m, y:m, w:W-2*m, h:H-2*m-foot-(textH ? textH+9 : 0)};
+      tx = {tf, sf, top:box.y+box.h+(textH ? 7 : 0)};
+    }
+    shape(x, img, box, d, P, A);
+    if (land) {
+      const cw = tx.r - tx.l, cx = tx.r;
+      const tf = title ? fit(x, title, {w:cw, h:34, max:13, min:6, lh:1.35, weight:650, lines:2}) : null;
+      const sf = sub ? fit(x, sub, {w:cw, h:44, max:4.6, min:3.2, lh:1.7, weight:400, lines:6}) : null;
+      const th = (tf ? tf.L.length*tf.s*1.35 : 0) + (sf ? 4 + sf.L.length*sf.s*1.7 : 0);
+      let y = H/2 - th/2 - 6;
+      tri(x, cx - 2.5, y - 7, 5, P.accent);
+      if (tf) { lines(x, tf.L, tf.s, 1.35, cx, y, {w:650, c:P.ink, align:'right'}); y += tf.L.length*tf.s*1.35 + 4; }
+      if (sf) lines(x, sf.L, sf.s, 1.7, cx, y, {c:P.dim, align:'right'});
+      const lw = 30, lh = lw*101.89/314.81; x.drawImage(A.logo, cx-lw, H-m-lh, lw, lh);
+    } else {
+      let y = tx.top;
+      if (tx.tf) { text(x, tx.tf.L[0]||'', W/2, y + tx.tf.s*.65, {s:tx.tf.s, w:650, c:P.ink}); y += tx.tf.s*1.3 + 2.5; }
+      if (tx.sf) lines(x, tx.sf.L, tx.sf.s, 1.6, W/2, y, {c:P.dim});
+      logo(x, A, W/2, H-m-8.2, 8.2*314.81/101.89);
+    }
+  }
+},
+{
+  id:'friday', name:'ضيافة الجمعة', tab:'الجمعة', eye:'بطاقة الضيافة الأسبوعية', file:'edma-friday',
+  hint:'اختر المحتوى. الأحاديث مكتوبة بنصّها ومصدرها ولا تُعدَّل، وقائمة السنن قابلة للاختصار.',
+  size:() => [148, 210], sizeName:'A5',
+  fields:[
+    {k:'mode', t:'seg', l:'المحتوى', o:[['sunan','سنن الجمعة'],['salawat','الصلاة على النبي ﷺ'],['kahf','سورة الكهف'],['hour','ساعة الإجابة']]},
+    {k:'title', t:'text', l:'العنوان', ph:'جمعة مباركة'},
+    {k:'items', t:'area', l:'السنن (كل سنّة في سطر)', rows:8, when:d => d.mode==='sunan'},
+    {k:'note', t:'text', l:'سطر الضيافة', ph:'اختياري'},
+    STYLE
+  ],
+  def:() => ({mode:'sunan', title:'جمعة مباركة', items:SUNAN.join('\n'), note:'ضيافة الجمعة من إدما، تقبّل الله طاعتكم', style:'light'}),
+  draw(x, d, W, H, P, A) {
+    ground(x, W, H, P, .7, .18);
+    ripple(x, A.ripple, W-4, 12, 110, 172, .1);
+    ripple(x, A.ripple, 2, H-10, 120, -8, .12);
+    frame(x, W, H, P, 7);
+    medallion(x, A, W/2, 33, 40, 13);
+    text(x, 'Jumu‘ah Mubarak', W/2, 61, {s:5, c:P.accent, fam:'r', dir:'ltr'});
+    const tf = fit(x, d.title.trim() || 'جمعة مباركة', {w:112, h:16, max:12, min:7, lh:1.3, weight:650, lines:1});
+    text(x, tf.L[0]||'', W/2, 72, {s:tf.s, w:650, c:P.ink});
+    if (d.mode === 'sunan') {
+      runs(x, [{t:'من سنن يوم الجمعة', s:4.4, w:500, c:P.accent}], W/2, 88);
+      const items = String(d.items||'').split('\n').map(s => s.trim()).filter(Boolean).slice(0, 12);
+      const n = Math.max(1, items.length), rowH = Math.min(9.6, 76/n), s = Math.min(4.7, rowH*.5);
+      const widest = Math.max(20, ...items.map(t => mw(x, t, s, 450)));
+      const colW = Math.min(108, widest + 8), right = W/2 + colW/2;
+      items.forEach((t, i) => {
+        const y = 97 + rowH*(i+.5);
+        tri(x, right - 1.6, y, 2.6, P.accent);
+        const f = fit(x, t, {w:colW-7, h:rowH, max:s, min:2.8, lh:1.2, weight:450, lines:1});
+        text(x, f.L[0]||'', right - 6, y, {s:f.s, w:450, c:P.ink, align:'right'});
+      });
+    } else {
+      const h = HADITH[d.mode] || HADITH.salawat;
+      runs(x, [{t:h.label, s:4.4, w:500, c:P.accent}], W/2, 88);
+      let y = 97;
+      if (h.big) { const bf = fit(x, h.big, {w:110, h:30, max:10, min:6, lh:1.45, weight:650, lines:2}); lines(x, bf.L, bf.s, 1.45, W/2, y, {w:650, c:P.accent}); y += bf.L.length*bf.s*1.45 + 7; }
+      const room = (h.extra ? 158 : 164) - y;
+      const f = fit(x, h.text, {w:110, h:room, max:h.big ? 5.6 : 8.6, min:3.6, lh:1.8, weight:h.big ? 450 : 500});
+      lines(x, f.L, f.s, 1.8, W/2, y + (room - f.L.length*f.s*1.8)/2, {w:h.big ? 450 : 500, c:P.ink});
+      text(x, h.src, W/2, h.extra ? 164 : 170, {s:3.4, c:P.dim});
+      if (h.extra) text(x, h.extra, W/2, 172, {s:4.2, w:550, c:P.accent});
+    }
+    divider(x, W/2, 181, P, 18);
+    if (d.note.trim()) { const nf = fit(x, d.note.trim(), {w:120, h:6, max:3.8, min:2.6, lh:1.3, weight:400, lines:1}); text(x, nf.L[0]||'', W/2, 188, {s:nf.s, c:P.dim}); }
+    logo(x, A, W/2, 193, 25);
+  }
+},
+{
+  id:'gift', name:'بطاقة إهداء رصيد', tab:'إهداء رصيد', eye:'50 · 100 · 200 ريال', file:'edma-gift',
+  hint:'اختر المبلغ واكتب الاسمين. رقم البطاقة يتولّد تلقائيًا للتحقق عند الاستخدام.',
+  size:() => [180, 90], sizeName:'180 × 90 مم',
+  fields:[
+    {k:'amount', t:'seg', l:'المبلغ', lock:1, o:[['50','50'],['100','100'],['200','200'],['other','مبلغ آخر']]},
+    {k:'custom', t:'num', l:'المبلغ بالريال', lock:1, ph:'مثال: 150', when:d => d.amount==='other'},
+    {k:'to', t:'text', l:'إلى', lock:1, ph:'اسم المُهدى إليه'},
+    {k:'from', t:'text', l:'من', lock:1, ph:'اسم المُهدي'},
+    {k:'msg', t:'text', l:'رسالة قصيرة', ph:'اختياري', presets:['قهوتك علينا','بالعافية مقدمًا','شكرًا على جهودك','مبروك']},
+    {k:'code', t:'code', l:'رقم البطاقة', lock:1},
+    {k:'until', t:'date', l:'صالحة حتى', lock:1, opt:'showUntil'},
+    STYLE,
+    {k:'reg', t:'reg'}
+  ],
+  def:() => ({amount:'100', custom:'', to:'محمد', from:'فريق إدما', msg:'قهوتك علينا، بالعافية مقدمًا', code:newCode(), until:plusMonths(6), showUntil:true, style:'dark', pay:'cash', phone:''}),
+  draw(x, d, W, H, P, A) {
+    ground(x, W, H, P, .2, .45);
+    ripple(x, A.ripple, 30, 60, 120, -24, .13);
+    ripple(x, A.ripple, W-10, 0, 70, 160, .07);
+    frame(x, W, H, P, 4.5);
+    // خط القص بين الجزأين
+    x.save(); x.strokeStyle = P.line; x.lineWidth = .35; x.setLineDash([1.4, 1.4]); x.beginPath(); x.moveTo(74, 8.5); x.lineTo(74, H-8.5); x.stroke(); x.restore();
+    // المبلغ داخل حلقة المسند
+    const cx = 38, cy = 45, amt = d.amount==='other' ? String(d.custom||'').replace(/[^\d]/g, '').slice(0, 5) || '0' : d.amount;
+    x.drawImage(A.rim, cx-32, cy-32, 64, 64);
+    tri(x, cx, cy-21.5, 3.8, P.accent);
+    let s = 18; while (s > 8 && mw(x, amt, s, 600) + s*.74 + 1.6 > 38) s -= .5;
+    const nw = mw(x, amt, s, 600), sw = s*.74*1124.14/1256.39, tot = nw + 1.6 + sw;
+    text(x, amt, cx + tot/2, cy - .6, {s, w:600, c:P.ink, align:'right', dir:'ltr'});
+    riyal(x, cx - tot/2, cy - s*.37 - .6, s*.74, P.accent);
+    text(x, 'رصيد هدية', cx, cy + s*.5 + 4.6, {s:3.4, w:450, c:P.dim});
+    // التفاصيل
+    const R = W - 12, L = 84;
+    text(x, 'Gift card', R, 15, {s:4.8, c:P.accent, fam:'r', align:'right', dir:'ltr'});
+    text(x, 'بطاقة إهداء', R, 25.5, {s:7.6, w:650, c:P.ink, align:'right'});
+    let y = 38.5;
+    if (d.to.trim()) { runs(x, [{t:'إلى', s:3.3, c:P.dim}, {t:d.to.trim(), s:4.8, w:600, c:P.ink}], R, y, 'right'); y += 8.5; }
+    if (d.from.trim()) { runs(x, [{t:'من', s:3.3, c:P.dim}, {t:d.from.trim(), s:4.8, w:600, c:P.ink}], R, y, 'right'); y += 8.5; }
+    if (d.msg.trim()) { const f = fit(x, d.msg.trim(), {w:R-L, h:10, max:3.8, min:3, lh:1.6, weight:400, lines:2}); lines(x, f.L, f.s, 1.6, R, y - 2.5, {c:P.dim, align:'right'}); }
+    const lw = 24, lh = lw*101.89/314.81; x.drawImage(A.logo, R-lw, H-10-lh, lw, lh);
+    if (d.code.trim()) runs(x, [{t:'رقم البطاقة', s:2.8, c:P.dim}, {t:d.code.trim(), s:3.3, w:500, c:P.accent, dir:'ltr'}], L, H-16.5, 'left');
+    if (d.showUntil && d.until) runs(x, [{t:'صالحة حتى', s:2.8, c:P.dim}, {t:showDate(d.until), s:3.3, w:500, c:P.ink, dir:'ltr'}], L, H-11, 'left');
+  }
+},
+{
+  id:'coffee', name:'بطاقة القهوة', tab:'قهوة اليوم', eye:'قهوة اليوم أو محصول الإسبريسو', file:'edma-coffee',
+  hint:'اختر نوع البطاقة واكتب بيانات المحصول. أي خانة تتركها فارغة ما تظهر في البطاقة.',
+  size:d => d.format==='story' ? [108, 192] : [148, 210], sizeName:'A5 · ستوري',
+  exportK:d => d.format==='story' ? 10 : MM,
+  spec:d => d.format==='story' ? '<span><b>ستوري إنستقرام</b> · 1080 × 1920 بكسل</span>' : '',
+  fields:[
+    {k:'kind', t:'seg', l:'نوع البطاقة', o:[['today','قهوة اليوم'],['espresso','محصول الإسبريسو']]},
+    {k:'name', t:'text', l:'اسم المحصول', ph:'مثال: إثيوبيا غوجي'},
+    {k:'origin', t:'text', l:'المنشأ', ph:'الدولة، المنطقة'},
+    {k:'notes', t:'text', l:'النكهات (افصل بينها بفاصلة)', ph:'ياسمين، خوخ، شاي أسود'},
+    {k:'process', t:'text', l:'المعالجة', ph:'اختياري', presets:['مغسولة','مجففة','هني','لاهوائية']},
+    {k:'variety', t:'text', l:'السلالة', ph:'اختياري'},
+    {k:'altitude', t:'text', l:'الارتفاع', ph:'مثال: 2100 م'},
+    {k:'roast', t:'text', l:'التحميص', ph:'اختياري', presets:['فاتح','متوسط','متوسط غامق']},
+    {k:'farm', t:'text', l:'المزرعة أو المنتج', ph:'اختياري'},
+    {k:'method', t:'text', l:'طريقة التحضير', ph:'اختياري', presets:['V60','كيمكس','إيروبرس','كولد برو'], when:d => d.kind==='today'},
+    {k:'date', t:'date', l:'التاريخ', opt:'showDate'},
+    {k:'pic', t:'seg', l:'وسط البطاقة', o:[['drink','صورة المشروب'],['mark','شعار إدما']]},
+    {k:'format', t:'seg', l:'المقاس', o:[['a5','A5 للطباعة'],['story','ستوري إنستقرام']]},
+    STYLE
+  ],
+  def:() => ({kind:'today', name:'إثيوبيا غوجي', origin:'إثيوبيا، غوجي', notes:'ياسمين، خوخ، شاي أسود', process:'مغسولة', variety:'هيرلوم', altitude:'2100 م', roast:'فاتح', farm:'', method:'V60', date:isoLocal(new Date()), showDate:true, pic:'drink', format:'a5', style:'dark'}),
+  draw(x, d, W, H, P, A) {
+    const k = W/148, esp = d.kind === 'espresso', story = d.format === 'story', fi = 7*k;
+    ground(x, W, H, P, .5, .18);
+    ripple(x, A.ripple, W-4*k, 12*k, 110*k, 172, .1);
+    ripple(x, A.ripple, 2*k, H-10*k, 120*k, -8, .12);
+    frame(x, W, H, P, fi);
+    const name = String(d.name||'').trim(), origin = String(d.origin||'').trim();
+    const notes = String(d.notes||'').split(/[،,]+/).map(t => t.trim()).filter(Boolean).slice(0, 5);
+    const facts = [['المعالجة', d.process], ['السلالة', d.variety], ['الارتفاع', d.altitude], ['التحميص', d.roast], ['المزرعة', d.farm], ...(esp ? [] : [['التحضير', d.method]])]
+      .map(([a, b]) => [a, String(b||'').trim()]).filter(f => f[1]);
+    const cols = W > 130 ? 3 : 2, cw = (W - 2*fi - 12*k)/cols, rowH = 15*k, rowsN = Math.ceil(facts.length/cols);
+    const nf = name ? fit(x, name, {w:W-2*fi-14*k, h:32*k, max:12.5*k, min:6*k, lh:1.3, weight:650, lines:2}) : null;
+    // صفوف النكهات
+    const ps = 4.1*k, ph = 8.4*k, pg = 2.4*k, pw = notes.map(t => mw(x, t, ps, 500) + 7.5*k), prow = [];
+    let row = [], rw = 0;
+    pw.forEach((w, i) => { if (row.length && rw + pg + w > W - 2*fi - 10*k) { prow.push(row); row = []; rw = 0; } rw += (row.length ? pg : 0) + w; row.push(i); });
+    if (row.length) prow.push(row);
+    // توزيع المسافات
+    const D = story ? Math.min(W*.6, H*.3) : Math.min(W*.5, H*.28);
+    const hHead = 15*k, hName = (nf ? nf.L.length*nf.s*1.3 : 0) + (origin ? 7*k : 0);
+    const hPills = prow.length ? prow.length*ph + (prow.length-1)*pg : 0, hGrid = rowsN*rowH;
+    const hFoot = (d.showDate && d.date ? 8*k : 0) + 8*k + 5*k;
+    const top = fi + 8*k, blocks = [hHead, D, hName, hPills, hGrid].filter(h => h > 0);
+    const gap = Math.max(4*k, (H - top - fi - hFoot - blocks.reduce((a, b) => a + b, 0)) / blocks.length);
+    let y = top;
+    text(x, esp ? 'Espresso origin' : 'Coffee of the day', W/2, y + 2.5*k, {s:4.6*k, c:P.accent, fam:'r', dir:'ltr'});
+    text(x, esp ? 'محصول الإسبريسو' : 'قهوة اليوم', W/2, y + 10.5*k, {s:5.8*k, w:600, c:P.ink});
+    y += hHead + gap;
+    const cx = W/2, cy = y + D/2, win = D*.852;
+    if (d.pic === 'drink') {
+      const img = esp ? A.espresso : A.today, z = esp ? 1.3 : 1.12;
+      x.save(); x.beginPath(); x.arc(cx, cy, win/2, 0, Math.PI*2); x.clip();
+      x.fillStyle = '#f3dfbf'; x.fillRect(cx-win/2, cy-win/2, win, win);
+      x.drawImage(img, cx - win*z/2, cy - win*z/2 + (esp ? 0 : win*.03), win*z, win*z); x.restore();
+    }
+    x.drawImage(A.rim, cx - D/2, cy - D/2, D, D);
+    if (d.pic !== 'drink') { const mw2 = D*.3, mh = mw2*101.89/134.07; x.drawImage(A.mark, cx - mw2/2, cy - mh/2, mw2, mh); }
+    y += D + gap;
+    if (hName) {
+      if (nf) { lines(x, nf.L, nf.s, 1.3, W/2, y, {w:650, c:P.ink}); y += nf.L.length*nf.s*1.3; }
+      if (origin) { text(x, origin, W/2, y + 3.4*k, {s:4.4*k, c:P.dim}); y += 7*k; }
+      y += gap;
+    }
+    if (hPills) {
+      prow.forEach((r, ri) => {
+        const tw = r.reduce((a, i) => a + pw[i], 0) + pg*(r.length-1), py = y + ri*(ph + pg);
+        let xr = W/2 + tw/2;
+        r.forEach(i => {
+          const w = pw[i];
+          x.save(); x.strokeStyle = P.accent; x.globalAlpha = .65; x.lineWidth = .3; x.beginPath(); x.roundRect(xr - w, py, w, ph, ph/2); x.stroke(); x.restore();
+          text(x, notes[i], xr - w/2, py + ph/2, {s:ps, w:500, c:P.accent});
+          xr -= w + pg;
+        });
+      });
+      y += hPills + gap;
+    }
+    if (hGrid) {
+      const gx = (W - cols*cw)/2;
+      x.save(); x.strokeStyle = P.line; x.lineWidth = .3;
+      for (let r = 0; r <= rowsN; r++) { x.beginPath(); x.moveTo(gx, y + r*rowH); x.lineTo(W - gx, y + r*rowH); x.stroke(); }
+      facts.forEach((f, i) => { const r = Math.floor(i/cols), c = i % cols; if (c) { const lx = W - gx - c*cw; x.beginPath(); x.moveTo(lx, y + r*rowH + 3*k); x.lineTo(lx, y + (r+1)*rowH - 3*k); x.stroke(); } });
+      x.restore();
+      facts.forEach((f, i) => {
+        const r = Math.floor(i/cols), c = i % cols, ccx = W - gx - (c + .5)*cw, ry = y + r*rowH;
+        text(x, f[0], ccx, ry + 5*k, {s:3.2*k, c:P.dim});
+        const vf = fit(x, f[1], {w:cw - 4*k, h:6*k, max:4.6*k, min:2.8*k, lh:1.2, weight:550, lines:1});
+        text(x, vf.L[0] || '', ccx, ry + 10.6*k, {s:vf.s, w:550, c:P.ink});
+      });
+    }
+    const lw = 8*k*314.81/101.89; logo(x, A, W/2, H - fi - 5*k - 8*k, lw);
+    if (d.showDate && d.date) text(x, arDate(d.date), W/2, H - fi - 5*k - 8*k - 5*k, {s:3.8*k, c:P.dim});
+  }
+}
+];
+const byId = id => TPL.find(t => t.id === id) || TPL[0];
+
+/* ============ الصورة المرفوعة ============ */
+let PHOTO = null, PH = null;
+function cover(x, img, b, d) {
+  const s = Math.max(b.w/img.width, b.h/img.height) * (d.zoom || 1), iw = img.width*s, ih = img.height*s;
+  const ox = Math.max(-1, Math.min(1, d.ox||0)), oy = Math.max(-1, Math.min(1, d.oy||0));
+  x.drawImage(img, b.x + (b.w-iw)/2 + ox*(iw-b.w)/2, b.y + (b.h-ih)/2 + oy*(ih-b.h)/2, iw, ih);
+  PH = {b, iw, ih};
+}
+function shape(x, img, b, d, P, A) {
+  x.save(); x.beginPath();
+  if (d.frame === 'circle') {
+    const D = Math.min(b.w, b.h)*.852*.97, cx = b.x + b.w/2, cy = b.y + b.h/2;
+    x.arc(cx, cy, D/2, 0, Math.PI*2); x.clip();
+    cover(x, img, {x:cx-D/2, y:cy-D/2, w:D, h:D}, d); x.restore();
+    const RD = D/.852; x.drawImage(A.rim, cx-RD/2, cy-RD/2, RD, RD);
+    return;
+  }
+  const path = p => {
+    if (d.frame === 'arch') { const r = p.w/2; p.h < r ? x.roundRect(p.x, p.y, p.w, p.h, 3) : (x.moveTo(p.x, p.y+p.h), x.lineTo(p.x, p.y+r), x.arc(p.x+r, p.y+r, r, Math.PI, 0), x.lineTo(p.x+p.w, p.y+p.h), x.closePath()); }
+    else x.roundRect(p.x, p.y, p.w, p.h, 3);
+  };
+  const inner = {x:b.x+2.4, y:b.y+2.4, w:b.w-4.8, h:b.h-4.8};
+  path(inner); x.clip(); cover(x, img, inner, d); x.restore();
+  x.save(); x.strokeStyle = P.accent; x.globalAlpha = .55; x.lineWidth = .3; x.beginPath(); path(b); x.stroke(); x.restore();
+}
+
+/* ============ الحالة ============ */
+const KEY = 'edma-studio';
+let S = null;
+function fresh() { const v = {}; TPL.forEach(t => v[t.id] = t.def()); return {tpl:'flowers', tool:null, paper:'card', v, reg:{q:'', f:'all', sel:''}}; }
+function sane(o) {
+  const base = fresh();
+  if (!o || typeof o !== 'object' || !o.v) return base;
+  TPL.forEach(t => { base.v[t.id] = {...base.v[t.id], ...(o.v[t.id] || {})}; });
+  base.tpl = TPL.some(t => t.id === o.tpl) ? o.tpl : base.tpl;
+  base.paper = o.paper === 'a4' ? 'a4' : 'card';
+  base.tool = o.tool === 'registry' ? 'registry' : null;
+  const r = o.reg || {};
+  base.reg = {q:String(r.q || ''), f:['all', 'on', 'used', 'bad'].includes(r.f) ? r.f : 'all', sel:String(r.sel || '').replace(/[^A-Z0-9-]/g, '')};
+  return base;
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+const cur = () => byId(S.tpl), val = () => S.v[S.tpl];
+
+/* ============ النموذج ============ */
+const fid = k => `f-${S.tpl}-${k}`;
+function fieldHTML(f, d) {
+  const id = fid(f.k), v = d[f.k] ?? '', off = f.lock && giftLocked() ? ' disabled' : '';
+  if (f.t === 'reg') return `<div class="regbox" id="regbox">${regBox(d)}</div>`;
+  const chips = f.presets ? `<div class="chips">${f.presets.map(p => `<button type="button" data-preset="${esc(f.k)}" data-val="${esc(p)}">${esc(p)}</button>`).join('')}</div>` : '';
+  switch (f.t) {
+    case 'text': return `<div class="f"><label for="${id}">${f.l}</label><input type="text" id="${id}" data-k="${f.k}" value="${esc(v)}" placeholder="${esc(f.ph||'')}" dir="auto"${off}>${off ? '' : chips}</div>`;
+    case 'num': return `<div class="f"><label for="${id}">${f.l}</label><input type="number" inputmode="numeric" min="1" id="${id}" data-k="${f.k}" value="${esc(v)}" placeholder="${esc(f.ph||'')}"${off}></div>`;
+    case 'area': return `<div class="f"><label for="${id}">${f.l}</label><textarea id="${id}" data-k="${f.k}" rows="${f.rows||3}" placeholder="${esc(f.ph||'')}" dir="auto">${esc(v)}</textarea>${chips}</div>`;
+    case 'seg': return `<div class="f"><span class="lab" id="${id}-l">${f.l}</span><div class="seg" role="group" aria-labelledby="${id}-l">${f.o.map(([k, l]) => `<button type="button" id="${id}-${k}" data-seg="${f.k}" data-val="${k}" aria-pressed="${String(v)===k}"${off}>${l}</button>`).join('')}</div></div>`;
+    case 'range': return `<div class="f"><label for="${id}">${f.l}<span id="${id}-o">${Math.round((+v||1)*100)}%</span></label><input type="range" id="${id}" data-k="${f.k}" min="${f.min}" max="${f.max}" step="${f.step}" value="${esc(v)}"></div>`;
+    case 'date': return `<div class="f"><label for="${id}">${f.l}<span class="tog"><input type="checkbox" id="${id}-on" data-k="${f.opt}" ${d[f.opt] ? 'checked' : ''}${off}>إظهار في البطاقة</span></label><input type="date" id="${id}" data-k="${f.k}" value="${esc(v)}"${off}></div>`;
+    case 'code': return `<div class="f"><label for="${id}">${f.l}</label><div class="row"><input type="text" id="${id}" data-k="${f.k}" value="${esc(v)}" dir="ltr" spellcheck="false"${off}>${off ? '' : `<button type="button" class="mini" id="${id}-new" data-act="code">${icon('refresh')}رقم جديد</button>`}</div></div>`;
+    case 'image': return `<div class="f"><span class="lab">${f.l}<span>${PHOTO ? 'صورتك' : 'صورة تجريبية'}</span></span><div class="row"><label class="file">${icon('upload')}<span>${PHOTO ? 'تغيير الصورة' : 'اختيار صورة'}</span><input type="file" id="${id}" accept="image/*"></label>${PHOTO ? `<button type="button" class="mini" data-act="unphoto">إزالة</button>` : ''}</div></div>`;
+  }
+  return '';
+}
+function buildForm() {
+  const t = cur(), d = val();
+  $('#form').innerHTML = t.fields.filter(f => !f.when || f.when(d)).map(f => fieldHTML(f, d)).join('');
+  if (t.id === 'gift') lastGiftKey = giftKey();
+}
+const TOOLS = [{id:'registry', tab:'سجل الرصيد', sizeName:'تحقق وخصم'}];
+function buildTabs() {
+  const on = id => S.tool ? id === S.tool : id === S.tpl;
+  $('#tabs').innerHTML = [...TPL, ...TOOLS].map(t => `<button type="button" id="tab-${t.id}" data-tab="${t.id}" aria-pressed="${on(t.id)}">${icon(t.id)}<span><b>${t.tab}</b><small>${t.sizeName}</small></span></button>`).join('');
+}
+function layoutCount(t, d) {
+  const [w, h] = t.size(d); let best = {n:1};
+  for (const [PW, PH2, rot] of [[210, 297, 0], [297, 210, 1]]) {
+    const cols = Math.floor((PW-16)/w), rows = Math.floor((PH2-16)/h);
+    if (cols*rows > best.n) best = {n:cols*rows, cols, rows, PW, PH:PH2};
+  }
+  return best;
+}
+function showMeta() {
+  const t = cur(), d = val(), [w, h] = t.size(d), lay = layoutCount(t, d);
+  $('#eye').innerHTML = icon('trio') + esc(t.eye);
+  $('#name').textContent = t.name;
+  $('#hint').textContent = t.hint;
+  $('#spec').innerHTML = (t.spec && t.spec(d)) || `<span>${t.sizeName.includes('مم') ? '' : `<b>${esc(t.sizeName.split(' ·')[0])}</b> · `}${w} × ${h} مم</span><span>طباعة بدقة ${DPI} DPI</span>${lay.n > 1 ? `<span>${lay.n} نسخ في ورقة A4</span>` : ''}`;
+  const row = $('#paperRow');
+  row.hidden = lay.n < 2;
+  if (lay.n < 2 && S.paper === 'a4') S.paper = 'card';
+  $('#paper').innerHTML = [['card', 'بحجم البطاقة'], ['a4', `A4 · ${lay.n} نسخ مع علامات القص`]].map(([k, l]) => `<button type="button" id="paper-${k}" data-paper="${k}" aria-pressed="${S.paper===k}">${l}</button>`).join('');
+}
+function choose(id) {
+  if (TOOLS.some(t => t.id === id)) S.tool = id; else { S.tool = null; S.tpl = byId(id).id; }
+  save(); buildTabs();
+  $('#work').hidden = !!S.tool; $('#regView').hidden = !S.tool;
+  if (S.tool) regRender(); else { buildForm(); showMeta(); render(); }
+  const h = S.tool || S.tpl; if (location.hash.slice(1) !== h) history.replaceState(null, '', '#' + h);
+}
+
+/* ============ الرسم ============ */
+const cv = $('#cv'), desk = $('#desk');
+let ART = null, queued = false;
+function paint(canvas, t, d, k) {
+  const [W, H] = t.size(d);
+  canvas.width = Math.round(W*k); canvas.height = Math.round(H*k);
+  const x = canvas.getContext('2d'); K = k;
+  x.setTransform(k, 0, 0, k, 0, 0); x.direction = 'rtl'; x.imageSmoothingQuality = 'high';
+  t.draw(x, d, W, H, PAL[d.style] || PAL.dark, ART[d.style] || ART.dark);
+  return [W, H];
+}
+function render() {
+  if (queued) return; queued = true;
+  requestAnimationFrame(() => {
+    queued = false; if (!ART || S.tool) return;
+    const t = cur(), d = val(), [W, H] = t.size(d);
+    const cs = getComputedStyle(desk), bw = desk.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    // على الجوال يأخذ مكان المعاينة ارتفاع البطاقة نفسها
+    const bh = matchMedia('(max-width:900px)').matches ? Math.min(innerHeight*.56, 560) : desk.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const css = Math.max(.5, Math.min(bw/W, bh/H)), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    paint(cv, t, d, Math.min(css*dpr, 14));
+    cv.style.width = (W*css) + 'px'; cv.style.height = (H*css) + 'px';
+    cv.classList.toggle('pan', t.id === 'photo');
+    cv.setAttribute('aria-label', 'معاينة: ' + t.name);
+  });
+}
+const ro = new ResizeObserver(render); ro.observe(desk);
+
+/* ============ التصدير ============ */
+const blobOf = (c, type, q) => new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('blob')), type, q));
+function hiRes() { const c = document.createElement('canvas'); const t = cur(), d = val(); const size = paint(c, t, d, t.exportK ? t.exportK(d) : MM); return {c, size}; }
+// ملف PDF بسيط: صورة JPEG بحجم البطاقة الحقيقي، أو نسخ متعددة على A4 مع علامات القص
+async function makePDF(c, [W, H], lay) {
+  const jpg = new Uint8Array(await (await blobOf(c, 'image/jpeg', .94)).arrayBuffer());
+  const pt = v => (v*72/25.4).toFixed(3);
+  const a4 = !!lay, PW = a4 ? lay.PW : W, PHh = a4 ? lay.PH : H;
+  let ops = '';
+  if (a4) {
+    const ox = (PW - lay.cols*W)/2, oy = (PHh - lay.rows*H)/2;
+    for (let r = 0; r < lay.rows; r++) for (let q = 0; q < lay.cols; q++) {
+      const X = ox + q*W, Y = PHh - (oy + (r+1)*H);
+      ops += `q ${pt(W)} 0 0 ${pt(H)} ${pt(X)} ${pt(Y)} cm /Im0 Do Q\n`;
+    }
+    ops += '0.25 w 0 0 0 RG\n';
+    const xs = Array.from({length:lay.cols+1}, (_, i) => ox + i*W), ys = Array.from({length:lay.rows+1}, (_, i) => oy + i*H);
+    const L = (x1, y1, x2, y2) => { ops += `${pt(x1)} ${pt(PHh-y1)} m ${pt(x2)} ${pt(PHh-y2)} l S\n`; };
+    xs.forEach(X => { L(X, oy-1.5, X, Math.max(0.5, oy-5.5)); L(X, oy+lay.rows*H+1.5, X, Math.min(PHh-.5, oy+lay.rows*H+5.5)); });
+    ys.forEach(Y => { L(ox-1.5, Y, Math.max(.5, ox-5.5), Y); L(ox+lay.cols*W+1.5, Y, Math.min(PW-.5, ox+lay.cols*W+5.5), Y); });
+  } else ops = `q ${pt(W)} 0 0 ${pt(H)} 0 0 cm /Im0 Do Q\n`;
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const push = s => { const b = typeof s === 'string' ? enc.encode(s) : s; parts.push(b); len += b.length; };
+  const obj = (n, s) => { offs[n] = len; push(`${n} 0 obj\n${s}\nendobj\n`); };
+  push('%PDF-1.4\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pt(PW)} ${pt(PHh)}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  offs[4] = len; push(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`); push(jpg); push('\nendstream\nendobj\n');
+  obj(5, `<< /Length ${enc.encode(ops).length} >>\nstream\n${ops}endstream`);
+  const xref = len;
+  push(`xref\n0 6\n0000000000 65535 f \n${offs.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts, {type:'application/pdf'});
+}
+const inClaude = !!window.claude?.use;
+let DL;
+const dlReady = inClaude ? window.claude.use('downloads').then(d => DL = d, () => DL = null) : Promise.resolve();
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2600); }
+async function deliver(name, blob, isImage) {
+  if (!inClaude) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 8000); toast('تم التحميل'); return;
+  }
+  if (DL === undefined) await Promise.race([dlReady, new Promise(r => setTimeout(r, 2500))]);
+  if (DL) {
+    try { const r = await DL.save({filename:name, data:blob}); if (r?.status === 'saved') toast('تم الحفظ'); return; }
+    catch (e) {
+      if (e?.code === 'declined') return toast('تم إلغاء الحفظ');
+      if (e?.code === 'rate_limited') return toast('فيه نافذة حفظ مفتوحة، أكملها أولًا');
+    }
+  }
+  if (isImage) { $('#fbImg').src = URL.createObjectURL(blob); $('#fallback').showModal(); }
+  else toast('حفظ الملفات غير متاح هنا. افتح الصفحة في المتصفح');
+}
+// أسماء الملفات بحروف لاتينية حتى تُحفظ بشكل صحيح في كل الأجهزة
+const fname = ext => { const n = new Date(); return `${cur().file}-${isoLocal(n).replaceAll('-', '')}-${pad(n.getHours())}${pad(n.getMinutes())}${pad(n.getSeconds())}.${ext}`; };
+async function exportAs(kind, btn) {
+  if (!ART) return;
+  if (S.tpl === 'gift' && DB && !CARDS.has(normCode(val().code))) {
+    const r = await ask('البطاقة غير مسجلة', 'هذه البطاقة ما سُجّلت في السجل، فالكاشير ما يقدر يتحقق منها. إذا استلمت المبلغ سجّلها الآن.', [{l:'تسجيل ثم تحميل', v:'reg', primary:1}, {l:'تحميل بدون تسجيل', v:'go'}]);
+    if (!r) return;
+    if (r === 'reg' && !(await registerCard())) return;
+  }
+  btn.classList.add('busy');
+  try {
+    const {c, size} = hiRes();
+    if (kind === 'png') await deliver(fname('png'), await blobOf(c, 'image/png'), true);
+    else { const lay = S.paper === 'a4' ? layoutCount(cur(), val()) : null; await deliver(fname('pdf'), await makePDF(c, size, lay && lay.n > 1 ? lay : null), false); }
+  } catch (e) { toast('تعذّر تجهيز الملف'); }
+  btn.classList.remove('busy');
+}
+
+/* ============ الأحداث ============ */
+const form = $('#form');
+function setVal(k, v) { val()[k] = v; save(); render(); }
+form.addEventListener('input', e => {
+  const el = e.target, k = el.dataset.k; if (!k) return;
+  if (el.type === 'checkbox') return setVal(k, el.checked);
+  if (el.type === 'range') { $('#' + el.id + '-o').textContent = Math.round(el.value*100) + '%'; return setVal(k, +el.value); }
+  setVal(k, el.value);
+});
+form.addEventListener('change', e => { if (e.target.type === 'file' && e.target.files[0]) loadPhoto(e.target.files[0]); });
+form.addEventListener('submit', e => e.preventDefault());
+form.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.seg) { setVal(b.dataset.seg, b.dataset.val); buildForm(); showMeta(); return; }
+  if (b.dataset.preset) { setVal(b.dataset.preset, b.dataset.val); const el = $('#' + fid(b.dataset.preset)); if (el) el.value = b.dataset.val; return; }
+  if (b.dataset.act === 'code') { const c = uniqueCode(); setVal('code', c); $('#' + fid('code')).value = c; return; }
+  if (b.dataset.act === 'register') { registerCard(); return; }
+  if (b.dataset.act === 'fresh') { Object.assign(val(), {code:uniqueCode(), to:'', from:'', msg:'', phone:'', until:plusMonths(6)}); save(); buildForm(); render(); toast('بطاقة جديدة برقم جديد'); return; }
+  if (b.dataset.act === 'open') { S.reg.sel = normCode(val().code); choose('registry'); return; }
+  if (b.dataset.act === 'unphoto') { PHOTO = null; try { localStorage.removeItem(KEY + '-photo'); } catch {} Object.assign(val(), {ox:0, oy:0, zoom:1}); save(); buildForm(); render(); }
+});
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) choose(b.dataset.tab); });
+$('#paper').addEventListener('click', e => { const b = e.target.closest('[data-paper]'); if (b) { S.paper = b.dataset.paper; save(); showMeta(); } });
+$('#png').addEventListener('click', e => exportAs('png', e.currentTarget));
+$('#pdf').addEventListener('click', e => exportAs('pdf', e.currentTarget));
+$('#reset').addEventListener('click', () => { S.v[S.tpl] = cur().def(); if (S.tpl === 'photo') { PHOTO = null; try { localStorage.removeItem(KEY + '-photo'); } catch {} } save(); buildForm(); showMeta(); render(); toast('رجع القالب لوضعه الأصلي'); });
+$('#fbClose').addEventListener('click', () => $('#fallback').close());
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if ([...TPL, ...TOOLS].some(t => t.id === h) && h !== (S.tool || S.tpl)) choose(h); });
+
+// تحريك الصورة بالسحب
+let drag = null;
+cv.addEventListener('pointerdown', e => { if (S.tpl !== 'photo' || !PH) return; drag = {x:e.clientX, y:e.clientY, ox:val().ox||0, oy:val().oy||0}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => {
+  if (!drag || !PH) return;
+  const mmPerPx = cur().size(val())[0] / cv.clientWidth, d = val();
+  const rx = (PH.iw - PH.b.w)/2, ry = (PH.ih - PH.b.h)/2;
+  if (rx > .01) d.ox = Math.max(-1, Math.min(1, drag.ox + (e.clientX - drag.x)*mmPerPx/rx));
+  if (ry > .01) d.oy = Math.max(-1, Math.min(1, drag.oy + (e.clientY - drag.y)*mmPerPx/ry));
+  render();
+});
+const endDrag = () => { if (drag) { drag = null; save(); } };
+cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+// إسقاط صورة على المعاينة
+desk.addEventListener('dragover', e => { e.preventDefault(); desk.classList.add('drop'); });
+desk.addEventListener('dragleave', () => desk.classList.remove('drop'));
+desk.addEventListener('drop', e => { e.preventDefault(); desk.classList.remove('drop'); const f = e.dataTransfer.files[0]; if (f && f.type.startsWith('image/')) { if (S.tpl !== 'photo') choose('photo'); loadPhoto(f); } });
+
+function loadImg(src) { return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; }); }
+async function loadPhoto(file) {
+  try {
+    const img = await loadImg(URL.createObjectURL(file));
+    // نصغّر الصورة لحد يكفي طباعة A5 بدقة عالية ونحفظها على هذا الجهاز
+    const k = Math.min(1, 2600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width*k); c.height = Math.round(img.height*k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const url = c.toDataURL('image/jpeg', .9);
+    PHOTO = await loadImg(url);
+    try { localStorage.setItem(KEY + '-photo', url); } catch {}
+    Object.assign(val(), {ox:0, oy:0, zoom:1}); save(); buildForm(); render(); toast('تمت إضافة الصورة');
+  } catch { toast('تعذّر فتح الصورة، جرّب صيغة JPG أو PNG'); }
+}
+
+/* ============ سجل بطاقات الرصيد (مشترك عبر قاعدة بيانات الصفحة) ============ */
+let DB = null, PEOPLE = null, UID = null, CAN_EDIT = false, CAN_WRITE = null, DBSTATE = 'wait', CARDS_READY = false;
+const CARDS = new Map(), TAB = 't' + Math.random().toString(36).slice(2, 10);
+const PAY = {cash:'كاش', card:'شبكة', transfer:'تحويل'};
+const normCode = c => { let v = String(c || '').toUpperCase().replace(/\s+/g, '').replace(/[^A-Z0-9-]/g, ''); if (/^ED[A-Z0-9]{8}$/.test(v)) v = `ED-${v.slice(2, 6)}-${v.slice(6)}`; return v; };
+const uniqueCode = () => { let c; do c = newCode(); while (CARDS.has(c)); return c; };
+const giftAmount = d => d.amount === 'other' ? Math.round(+String(d.custom || '').replace(/[^\d.]/g, '') || 0) : +d.amount;
+const balanceOf = c => Math.max(0, (+c.amount || 0) - (c.uses || []).reduce((a, u) => a + (+u.amount || 0), 0));
+const usedOf = c => (c.uses || []).reduce((a, u) => a + (+u.amount || 0), 0);
+function statusOf(c) {
+  if (c.void) return {k:'bad', label:'ملغاة', cls:'bad'};
+  if (balanceOf(c) <= 0) return {k:'used', label:'مستخدمة بالكامل', cls:'used'};
+  if (c.until && c.until < isoLocal(new Date())) return {k:'bad', label:'منتهية', cls:'bad'};
+  return {k:'on', label:(c.uses || []).length ? 'مستخدمة جزئيًا' : 'فعّالة', cls:'on'};
+}
+const num = n => (Math.round((+n || 0)*100)/100).toLocaleString('en-US');
+const money = n => `<span class="money">${num(n)}${RIYAL_SVG}</span>`;
+const fmtD = iso => { const d = new Date(iso); return isNaN(d) ? '—' : `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`; };
+const fmtDT = iso => { const d = new Date(iso); if (isNaN(d)) return '—'; const h = d.getHours(); return `${fmtD(iso)} · ${(h % 12) || 12}:${pad(d.getMinutes())} ${h < 12 ? 'ص' : 'م'}`; };
+const giftLocked = () => S.tpl === 'gift' && CARDS.has(normCode(S.v.gift.code));
+function regErr(e) {
+  const c = e && e.code;
+  if (c === 'invalid_argument') { CAN_WRITE = false; toast('ما عندك صلاحية تعديل السجل. اطلب من صاحب الصفحة صلاحية مساهم أو محرر'); }
+  else if (c === 'quota_exceeded') toast('السجل وصل حده الأعلى، تواصل مع صاحب الصفحة');
+  else if (c === 'resource_exhausted') toast('طلبات كثيرة في وقت قصير، انتظر ثوانٍ وحاول مرة ثانية');
+  else toast('تعذّر الحفظ، تأكد من الاتصال وحاول مرة ثانية');
+}
+function ask(title, body, btns) {
+  const dlg = $('#ask');
+  $('#askHead').textContent = title; $('#askText').textContent = body;
+  $('#askBtns').innerHTML = btns.map((b, i) => `<button type="button" class="${b.primary ? 'primary2' : 'mini'}" data-i="${i}">${esc(b.l)}</button>`).join('');
+  return new Promise(res => {
+    $('#askBtns').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { res(btns[+b.dataset.i].v); dlg.close(); } };
+    $('#askClose').onclick = () => dlg.close();
+    dlg.onclose = () => res(null);
+    dlg.showModal();
+  });
+}
+function regBox(d) {
+  const head = t => `<h2>${icon('registry')}${t}</h2>`;
+  if (!DB) return head('السجل') + `<p>${DBSTATE === 'wait' ? 'جاري الاتصال بالسجل…' : 'السجل المشترك يعمل عند فتح الاستوديو من رابط Claude بحساب من الفريق.'}</p>`;
+  const code = normCode(d.code), c = CARDS.get(code);
+  if (c) {
+    const st = statusOf(c);
+    return head(`مسجلة في السجل <span class="pill ${st.cls}">${st.label}</span>`) +
+      `<p>سُجّلت ${fmtDT(c.issuedAt)} · المتبقي ${num(balanceOf(c))} ريال. بيانات البطاقة مقفلة حتى تبقى مطابقة للسجل.</p>
+      <div class="row"><button type="button" class="mini" data-act="open">${icon('registry')}فتح في السجل</button><button type="button" class="mini" data-act="fresh">${icon('refresh')}بطاقة جديدة</button></div>`;
+  }
+  const off = CAN_WRITE === false ? ' disabled' : '';
+  return head('تسجيل البطاقة') + `<p>${CAN_WRITE === false ? 'عندك صلاحية الاطلاع فقط. للتسجيل اطلب من صاحب الصفحة صلاحية مساهم أو محرر.' : 'سجّل البطاقة بعد استلام المبلغ، حتى يقدر الكاشير يتحقق منها ويخصم منها.'}</p>
+    <div class="f"><span class="lab" id="f-gift-pay-l">طريقة الدفع</span><div class="seg" role="group" aria-labelledby="f-gift-pay-l">${Object.entries(PAY).map(([k, l]) => `<button type="button" id="f-gift-pay-${k}" data-seg="pay" data-val="${k}" aria-pressed="${d.pay === k}"${off}>${l}</button>`).join('')}</div></div>
+    <div class="f"><label for="f-gift-phone">جوال المشتري (اختياري، للرجوع له إذا ضاعت البطاقة)</label><input type="tel" id="f-gift-phone" data-k="phone" value="${esc(d.phone || '')}" dir="ltr" inputmode="tel" placeholder="05xxxxxxxx"${off}></div>
+    <button type="button" class="primary2" id="f-gift-register" data-act="register"${off}>${icon('registry')}تسجيل البطاقة في السجل</button>`;
+}
+let lastGiftKey = '';
+const giftKey = () => { const c = CARDS.get(normCode(S.v.gift.code)); return [!!DB, DBSTATE, CAN_WRITE, c ? statusOf(c).label + balanceOf(c) : 'none'].join('|'); };
+// يحدّث حالة التسجيل في النموذج بدون ما يقطع الكتابة في أي خانة
+function giftRefresh() {
+  if (S.tool || S.tpl !== 'gift') return;
+  const key = giftKey(); if (key === lastGiftKey) return;
+  const a = document.activeElement;
+  if (a && form.contains(a) && a.matches('input:not([type=checkbox]):not([type=range]),textarea')) { form.addEventListener('focusout', () => setTimeout(giftRefresh, 0), {once:true}); return; }
+  const was = lastGiftKey.split('|')[3], now = key.split('|')[3];
+  lastGiftKey = key;
+  if ((was === 'none') !== (now === 'none')) buildForm();
+  else { const box = $('#regbox'); if (box) box.innerHTML = regBox(val()); }
+}
+async function registerCard() {
+  if (!DB) return false;
+  const d = val(), code = normCode(d.code), amount = giftAmount(d);
+  if (code.length < 6) { toast('رقم البطاقة غير صالح'); return false; }
+  if (!(amount > 0)) { toast('اكتب مبلغًا صحيحًا'); return false; }
+  if (d.showUntil && d.until && d.until < isoLocal(new Date())) { toast('تاريخ الصلاحية قبل اليوم'); return false; }
+  const btn = $('#f-gift-register'); btn?.classList.add('busy');
+  try {
+    const ref = DB.doc('cards/' + code), l = await ref.acquire({holder:TAB, ttlMs:5000});
+    if (!l.acquired) { toast('جهاز ثاني يسجل نفس الرقم الحين، اضغط رقم جديد'); return false; }
+    const snap = await ref.get();
+    if (snap.metadata?.fromCache) { toast('ما قدرنا نتأكد من السجل الحين، حاول بعد ثوانٍ'); return false; }
+    if (snap.exists) { const n = uniqueCode(); d.code = n; save(); buildForm(); render(); toast('الرقم كان مسجلًا من قبل، أعطيناك رقمًا جديدًا. سجّل مرة ثانية'); return false; }
+    await ref.set({code, amount, to:String(d.to || '').trim().slice(0, 80), from:String(d.from || '').trim().slice(0, 80), msg:String(d.msg || '').trim().slice(0, 160),
+      phone:String(d.phone || '').replace(/[^\d+]/g, '').slice(0, 20), pay:PAY[d.pay] ? d.pay : 'cash', until:d.showUntil ? (d.until || '') : '',
+      issuedAt:new Date().toISOString(), issuedBy:UID || '', uses:[], void:false});
+    d.code = code; save();
+    toast(`تم تسجيل البطاقة ${code} بمبلغ ${num(amount)} ريال`);
+    return true;
+  } catch (e) { regErr(e); return false; }
+  finally { btn?.classList.remove('busy'); giftRefresh(); }
+}
+async function redeem(code, amt) {
+  const ref = DB.doc('cards/' + code);
+  try {
+    const l = await ref.acquire({holder:TAB, ttlMs:5000});
+    if (!l.acquired) return toast('البطاقة تُستخدم من جهاز ثاني الحين، حاول بعد ثوانٍ');
+    const snap = await ref.get();
+    if (snap.metadata?.fromCache) return toast('ما قدرنا نتأكد من الرصيد الحين، حاول بعد ثوانٍ');
+    if (!snap.exists) return toast('ما لقينا البطاقة');
+    const c = snap.data(), st = statusOf(c), bal = balanceOf(c);
+    if (st.k !== 'on') return toast('البطاقة ' + st.label);
+    if (amt > bal + 1e-9) return toast(`المبلغ أكبر من الرصيد المتبقي (${num(bal)} ريال)`);
+    await ref.update({uses:[...(c.uses || []), {at:new Date().toISOString(), amount:amt, by:UID || ''}]});
+    toast(`تم خصم ${num(amt)} ريال. المتبقي ${num(bal - amt)} ريال`);
+    const inp = $('#useAmt'); if (inp) inp.value = '';
+  } catch (e) { regErr(e); }
+}
+async function voidCard(code) {
+  const ref = DB.doc('cards/' + code);
+  try {
+    const l = await ref.acquire({holder:TAB, ttlMs:5000});
+    if (!l.acquired) return toast('البطاقة تُستخدم من جهاز ثاني الحين، حاول بعد ثوانٍ');
+    await ref.update({void:true, voidAt:new Date().toISOString(), voidBy:UID || ''});
+    toast('أُلغيت البطاقة');
+  } catch (e) { regErr(e); }
+}
+async function fillNames(root) {
+  const els = [...root.querySelectorAll('[data-uid]')], ids = [...new Set(els.map(e => e.dataset.uid).filter(Boolean))];
+  let ps = {};
+  if (PEOPLE && ids.length) { try { ps = (await PEOPLE.profiles(ids)) || {}; } catch {} }
+  els.forEach(e => { const id = e.dataset.uid; e.textContent = id ? (ps[id]?.name || 'أحد الفريق') : '—'; });
+}
+const FILTERS = [['all', 'الكل'], ['on', 'فعّالة'], ['used', 'مستخدمة'], ['bad', 'منتهية أو ملغاة']];
+function sortedCards() { return [...CARDS.entries()].sort((a, b) => String(b[1].issuedAt || '').localeCompare(String(a[1].issuedAt || ''))); }
+function regRender() {
+  if (!S.tool) return;
+  const note = $('#regNote');
+  if (DBSTATE === 'off' || DBSTATE === 'err') { note.hidden = false; note.textContent = DBSTATE === 'off' ? 'السجل المشترك يعمل فقط من رابط الاستوديو في Claude بحساب من الفريق. في هذه النسخة تقدر تصمم البطاقات وتحمّلها، لكن ما تقدر تسجّلها أو تخصم منها.' : 'انقطع الاتصال بالسجل. أعد فتح الصفحة.'; }
+  else if (DBSTATE === 'on' && CAN_WRITE === false) { note.hidden = false; note.textContent = 'عندك صلاحية الاطلاع فقط. للتسجيل والخصم اطلب من صاحب الصفحة صلاحية مساهم أو محرر.'; }
+  else if (CARDS_READY) note.hidden = true;
+  // الأرقام
+  let out = 0, sold = 0, active = 0, used = 0;
+  CARDS.forEach(c => { const st = statusOf(c); if (!c.void) { sold += +c.amount || 0; used += usedOf(c); } if (st.k === 'on') { out += balanceOf(c); active++; } });
+  $('#stats').innerHTML = `<div><small>الرصيد القائم على إدما</small><b>${money(out)}</b></div><div><small>مبيعات البطاقات</small><b>${money(sold)}</b></div><div><small>بطاقات فعّالة</small><b>${active}</b></div><div><small>المستخدم من الأرصدة</small><b>${money(used)}</b></div>`;
+  // الفلاتر والجدول
+  $('#regF').innerHTML = FILTERS.map(([k, l]) => `<button type="button" id="regF-${k}" data-f="${k}" aria-pressed="${S.reg.f === k}">${l}</button>`).join('');
+  const q = S.reg.q.trim().toLowerCase(), qd = q.replace(/\D/g, '');
+  const rows = sortedCards().filter(([id, c]) => {
+    const st = statusOf(c);
+    if (S.reg.f !== 'all' && st.k !== S.reg.f) return false;
+    if (!q) return true;
+    return id.toLowerCase().includes(q.replace(/\s/g, '')) || String(c.to || '').toLowerCase().includes(q) || String(c.from || '').toLowerCase().includes(q) || (qd.length > 3 && String(c.phone || '').includes(qd));
+  });
+  $('#regRows').innerHTML = rows.length ? rows.map(([id, c]) => { const st = statusOf(c);
+    return `<tr data-code="${esc(id)}" tabindex="0" aria-selected="${id === S.reg.sel}"><td data-l="رقم البطاقة"><span class="code">${esc(id)}</span></td><td data-l="إلى">${esc(c.to || '—')}</td><td data-l="المبلغ">${money(c.amount)}</td><td data-l="المتبقي">${money(balanceOf(c))}</td><td data-l="الحالة"><span class="pill ${st.cls}">${st.label}</span></td><td data-l="الإصدار">${fmtD(c.issuedAt)}</td></tr>`; }).join('')
+    : `<tr><td colspan="6" class="empty">${DBSTATE === 'wait' || (DBSTATE === 'on' && !CARDS_READY) ? 'جاري تحميل السجل…' : CARDS.size ? 'لا توجد بطاقات تطابق البحث' : 'لا توجد بطاقات مسجلة بعد. سجّل أول بطاقة من قالب «إهداء رصيد».'}</td></tr>`;
+  showFound();
+}
+let lastSel = null;
+function showFound() {
+  const info = $('#foundInfo'), act = $('#foundAct'), code = S.reg.sel;
+  if (!code) { info.innerHTML = '<p class="miss">اكتب رقم البطاقة المكتوب أسفلها، أو اختر بطاقة من القائمة.</p>'; act.innerHTML = ''; lastSel = null; return; }
+  const c = CARDS.get(code);
+  if (!c) { info.innerHTML = `<p class="miss">${CARDS_READY ? `ما فيه بطاقة بالرقم <span class="code">${esc(code)}</span> في السجل. تأكد من الرقم.` : 'جاري البحث…'}</p>`; act.innerHTML = ''; lastSel = null; return; }
+  const st = statusOf(c), bal = balanceOf(c), uses = c.uses || [];
+  info.innerHTML = `<div class="fhead"><span class="code">${esc(code)}</span><span class="pill ${st.cls}">${st.label}</span></div>
+    <div class="bal">${money(bal)}</div><p class="sub">الرصيد المتبقي من ${num(c.amount)} ريال</p>
+    <dl class="facts"><div><dt>إلى</dt><dd>${esc(c.to || '—')}</dd></div><div><dt>من</dt><dd>${esc(c.from || '—')}</dd></div>
+    <div><dt>تاريخ الإصدار</dt><dd>${fmtDT(c.issuedAt)}</dd></div><div><dt>صالحة حتى</dt><dd>${c.until ? showDate(c.until) : 'بدون تاريخ'}</dd></div>
+    <div><dt>الدفع</dt><dd>${esc(PAY[c.pay] || '—')}</dd></div><div><dt>جوال المشتري</dt><dd dir="ltr">${esc(c.phone || '—')}</dd></div>
+    <div><dt>سجّلها</dt><dd data-uid="${esc(c.issuedBy || '')}"></dd></div>${c.void ? `<div><dt>ألغاها</dt><dd data-uid="${esc(c.voidBy || '')}"></dd></div>` : ''}</dl>
+    <h3>سجل الاستخدام</h3><ul class="uses">${uses.length ? uses.slice().reverse().map(u => `<li><span>${money(u.amount)}</span><span>${fmtDT(u.at)}</span><span data-uid="${esc(u.by || '')}"></span></li>`).join('') : '<li>لم تُستخدم بعد</li>'}</ul>`;
+  fillNames(info);
+  const can = st.k === 'on' && CAN_WRITE !== false;
+  const key = code + '|' + can + '|' + bal;
+  if (lastSel === key) return;
+  const keepVal = lastSel && lastSel.startsWith(code + '|') ? ($('#useAmt')?.value || '') : '';
+  lastSel = key;
+  act.innerHTML = can ? `<label for="useAmt">قيمة الطلب</label>
+    <div class="row"><input type="number" id="useAmt" inputmode="decimal" min="0" step="any" placeholder="مثال: 24" value="${esc(keepVal)}"><button type="button" class="primary2" id="useBtn">خصم من الرصيد</button></div>
+    <div class="row"><button type="button" class="mini" id="useAll">استخدام كامل الرصيد (${num(bal)} ريال)</button>${CAN_EDIT ? '<button type="button" class="mini danger" id="voidBtn">إلغاء البطاقة</button>' : ''}</div>`
+    : (st.k === 'on' ? '' : `<p class="miss">${st.label === 'منتهية' ? `انتهت صلاحيتها في ${showDate(c.until)}، ولا يمكن الخصم منها.` : st.k === 'used' ? 'استُخدم كامل رصيد البطاقة.' : 'البطاقة ملغاة ولا يمكن استخدامها.'}</p>`);
+}
+async function useAmount(amt) {
+  const code = S.reg.sel, c = CARDS.get(code); if (!c) return;
+  if (!(amt > 0)) return toast('اكتب قيمة الطلب');
+  const bal = balanceOf(c);
+  if (amt > bal + 1e-9) return toast(`المبلغ أكبر من الرصيد المتبقي (${num(bal)} ريال)`);
+  const ok = await ask('تأكيد الخصم', `خصم ${num(amt)} ريال من البطاقة ${code}. الرصيد بعد الخصم ${num(bal - amt)} ريال.`, [{l:'تأكيد الخصم', v:1, primary:1}, {l:'رجوع', v:0}]);
+  if (ok) redeem(code, Math.round(amt*100)/100);
+}
+function regUpdate() { if (S.tool) regRender(); else giftRefresh(); }
+async function connect() {
+  if (!inClaude) { DBSTATE = 'off'; return regUpdate(); }
+  try { DB = await window.claude.use('db'); } catch { DB = null; }
+  if (!DB) { DBSTATE = 'off'; return regUpdate(); }
+  try {
+    PEOPLE = await window.claude.use('user');
+    if (PEOPLE) { UID = await PEOPLE.id(); CAN_EDIT = !!(await PEOPLE.canEdit()); const w = await PEOPLE.can('data.write'); CAN_WRITE = w === false ? false : w === true ? true : null; }
+  } catch {}
+  DBSTATE = 'on'; regUpdate();
+  const timer = setTimeout(() => { if (!CARDS_READY) { const n = $('#regNote'); n.hidden = false; n.textContent = 'ما قدرنا نوصل للسجل الحين. تأكد من الاتصال، والبيانات تظهر تلقائيًا أول ما يرد السجل.'; } }, 10000);
+  DB.collection('cards').onSnapshot(snap => {
+    snap.docChanges().forEach(ch => { if (ch.type === 'removed') CARDS.delete(ch.doc.id); else CARDS.set(ch.doc.id, ch.doc.data()); });
+    if (!snap.metadata.fromCache) { CARDS_READY = true; clearTimeout(timer); }
+    regUpdate();
+  }, () => { clearTimeout(timer); DBSTATE = 'err'; regUpdate(); });
+}
+// أحداث السجل
+$('#chk').addEventListener('submit', e => { e.preventDefault(); const c = normCode($('#chkCode').value); if (!c) return; $('#chkCode').value = c; S.reg.sel = c; save(); lastSel = null; regRender(); });
+$('#regQ').addEventListener('input', e => { S.reg.q = e.target.value; save(); regRender(); });
+$('#regF').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { S.reg.f = b.dataset.f; save(); regRender(); } });
+const pickRow = tr => { if (!tr?.dataset.code) return; S.reg.sel = tr.dataset.code; $('#chkCode').value = tr.dataset.code; save(); lastSel = null; regRender(); if (matchMedia('(max-width:900px)').matches) $('#chkHead').scrollIntoView({behavior:'smooth', block:'start'}); };
+$('#regRows').addEventListener('click', e => pickRow(e.target.closest('tr')));
+$('#regRows').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickRow(e.target.closest('tr')); } });
+$('#foundAct').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const c = CARDS.get(S.reg.sel); if (!c) return;
+  if (b.id === 'useBtn') useAmount(+String($('#useAmt').value).replace(',', '.'));
+  if (b.id === 'useAll') useAmount(balanceOf(c));
+  if (b.id === 'voidBtn' && await ask('إلغاء البطاقة', `إلغاء البطاقة ${S.reg.sel} نهائيًا؟ ما يمكن الخصم منها بعد الإلغاء.`, [{l:'نعم، ألغِ البطاقة', v:1, primary:1}, {l:'رجوع', v:0}])) voidCard(S.reg.sel);
+});
+$('#foundAct').addEventListener('keydown', e => { if (e.target.id === 'useAmt' && e.key === 'Enter') { e.preventDefault(); $('#useBtn').click(); } });
+const csvRows = () => sortedCards().map(([id, c]) => ({'رقم البطاقة':id, 'إلى':c.to || '', 'من':c.from || '', 'المبلغ':num(c.amount), 'المستخدم':num(usedOf(c)), 'المتبقي':num(balanceOf(c)), 'الحالة':statusOf(c).label, 'الدفع':PAY[c.pay] || '', 'جوال المشتري':c.phone || '', 'تاريخ الإصدار':fmtDT(c.issuedAt), 'صالحة حتى':c.until ? showDate(c.until) : ''}));
+$('#csv').addEventListener('click', e => {
+  const rows = csvRows(); if (!rows.length) return toast('السجل فارغ');
+  const cell = v => { let t = String(v); if (/^[=@]/.test(t) || /^[+-][^\d]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+  const csv = '\ufeff' + [Object.keys(rows[0]).map(cell).join(','), ...rows.map(r => Object.values(r).map(cell).join(','))].join('\r\n');
+  const n = new Date();
+  deliver(`edma-gift-registry-${isoLocal(n).replaceAll('-', '')}.csv`, new Blob([csv], {type:'text/csv'}), false);
+});
+addEventListener('claude:export', e => { if (S.tool === 'registry') e.detail.setRows('#regTable', csvRows()); });
+
+/* ============ التشغيل ============ */
+const GRAIN = (() => { const c = document.createElement('canvas'); c.width = c.height = 160; const x = c.getContext('2d'), im = x.createImageData(160, 160);
+  for (let i = 0; i < im.data.length; i += 4) { const v = Math.random()*255|0; im.data[i] = im.data[i+1] = im.data[i+2] = v; im.data[i+3] = 255; }
+  x.putImageData(im, 0, 0); return c; })();
+const svgURL = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+async function prep() {
+  const set = async P => {
+    const [logoI, word, mark, rim, rip] = await Promise.all([
+      loadImg(svgURL(E.logo.replaceAll('#f8f2e8', P.logo))),
+      loadImg(svgURL(E.logo.replaceAll('#f8f2e8', P.logo).replace('viewBox="0 0 314.81 101.89" width="314.81"', 'viewBox="0 0 163 101.89" width="163"'))),
+      loadImg(svgURL(E.mark.replaceAll('#653d23', P.mark))),
+      loadImg(svgURL(E.rim.replaceAll('#000', P.accent).replace('<svg ', `<svg fill="${P.accent}" `))),
+      loadImg(svgURL(E.ripple.replaceAll('black', P.brass)))
+    ]);
+    return {logo:logoI, word, mark, rim, ripple:rip};
+  };
+  const [dark, light, sample, today, espresso] = await Promise.all([set(PAL.dark), set(PAL.light), loadImg(E.sample), loadImg(E.today), loadImg(E.espresso)]);
+  try { const p = localStorage.getItem(KEY + '-photo'); if (p) PHOTO = await loadImg(p); } catch {}
+  await Promise.all(['400', '450', '500', '600', '650'].map(w => document.fonts.load(`${w} 20px Alexandria`)).concat(document.fonts.load('italic 400 20px Roman'))).catch(() => {});
+  ART = {dark:{...dark, sample, today, espresso}, light:{...light, sample, today, espresso}};
+}
+$('#logo').style.setProperty('--m', `url("${svgURL(E.logo)}")`);
+function start(data) {
+  let stored = null; try { stored = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  S = sane(data && data.v ? data : stored);
+  const h = location.hash.slice(1);
+  if (TOOLS.some(t => t.id === h)) S.tool = h; else if (TPL.some(t => t.id === h)) { S.tpl = h; S.tool = null; }
+  // قهوة اليوم: التاريخ القديم يصير تاريخ اليوم
+  const cd = S.v.coffee, today = isoLocal(new Date()); if (cd && (!cd.date || cd.date < today)) cd.date = today;
+  $('#regQ').value = S.reg.q;
+  choose(S.tool || S.tpl);
+  prep().then(() => { if (!S.tool) { buildForm(); render(); } }).catch(() => toast('تعذّر تحميل عناصر الهوية'));
+  connect();
+}
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
