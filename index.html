@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>استوديو إدما</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
-<meta name="claude:search" content="أداة داخلية لفريق مقهى إدما تجهّز بطاقات وتصاميم ثابتة بهوية المقهى، ويغيّر الموظف المحتوى فقط: بطاقة إهداء ورد، تصميم A5 بصورة مرفوعة لأي مناسبة، بطاقة سنن الجمعة للضيافة، وبطاقة إهداء رصيد 50 أو 100 أو 200 ريال مع سجل مشترك للتحقق من الرصيد والخصم منه، وبطاقة قهوة اليوم أو محصول الإسبريسو بمقاس A5 أو ستوري. معاينة حيّة وتحميل PNG أو PDF للطباعة على ورق A4. واجهة بنية داكنة بلمسات نحاسية ونقش المسند، تشبه استوديو قوالب أو مولّد بطاقات.">
+<meta name="claude:search" content="أداة داخلية لفريق مقهى إدما تجهّز بطاقات وتصاميم ثابتة بهوية المقهى، ويغيّر الموظف المحتوى فقط: بطاقة إهداء ورد، تصميم A5 بصورة مرفوعة لأي مناسبة، بطاقة سنن الجمعة للضيافة، وبطاقة إهداء رصيد 50 أو 100 أو 200 ريال مع سجل مشترك للتحقق من الرصيد والخصم منه، وبطاقة قهوة اليوم أو محصول الإسبريسو بمقاس A5 أو ستوري، وتصاميم بمقاس الجوال لسناب وإنستقرام وخلفية الجوال (تهنئة، منتج جديد، عرض، أوقات العمل، إعلان، توظيف، عبارة). البطاقات بخط ثمانية. معاينة حيّة وتحميل PNG أو PDF للطباعة على ورق A4. واجهة بنية داكنة بلمسات نحاسية ونقش المسند، تشبه استوديو قوالب أو مولّد بطاقات.">
 <link rel="stylesheet" href="brand.css">
+<link rel="stylesheet" href="thmanyah.css">
 <style>
 :root{color-scheme:light dark;
   --bg:light-dark(#f9efe0,#201410);--deep:light-dark(#f1e1c9,#170e0b);--surface:light-dark(#fff9f1,#2c1b15);--soft:light-dark(#f3e6d4,#38241c);
@@ -93,6 +94,12 @@ input[type=range]{width:100%;height:44px;accent-color:var(--accent);background:n
 .tog input{width:20px;height:20px;accent-color:var(--accent)}
 .note{margin:-4px 0 0;font-size:13px;color:var(--dim);opacity:.85}
 .actions{display:flex;flex-wrap:wrap;gap:10px;padding-top:18px;border-top:1px solid var(--line)}
+.actions button[hidden]{display:none}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}
+.lays button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:7px;padding:10px 6px 8px;border-radius:14px;border:1px solid var(--line);font-size:12.5px;color:var(--dim);line-height:1.3}
+.lays button:hover{border-color:var(--accent);background:var(--hover)}
+.lays button[aria-pressed=true]{border-color:var(--button);box-shadow:inset 0 0 0 1px var(--button);color:var(--ink);font-weight:520}
+.lays canvas{width:46px;height:auto;border-radius:5px;box-shadow:0 2px 8px var(--shade)}
 .actions button{min-height:54px;border-radius:16px;padding:0 22px;font-size:15px;font-weight:520;display:flex;align-items:center;justify-content:center;gap:10px}
 .actions svg{width:20px;height:20px}
 #png{background:var(--button);color:var(--on-button);flex:1 1 200px}
@@ -299,6 +306,7 @@ const ICON = {
   gift:'<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8C9.2 8 7 7.1 7 5.3 7 3.6 9 3 10.2 4.2 11.4 5.4 12 8 12 8Zm0 0c2.8 0 5-.9 5-2.7C17 3.6 15 3 13.8 4.2 12.6 5.4 12 8 12 8Z"/>',
   trio:'<path fill="currentColor" stroke="none" d="M1 3h9l-4.5 7zm13 0h9l-4.5 7zM7.5 14h9L12 21z"/>',
   coffee:'<path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6Zm13 1h1.5a2.5 2.5 0 0 1 0 5H17M8 2.5c-1 1.2 1 1.8 0 3m4-3c-1 1.2 1 1.8 0 3M3 22h15"/>',
+  phone:'<rect x="6" y="2.5" width="12" height="19" rx="2.6"/><path d="M10.5 18.6h3M9.5 6.5l2.5 3 2.5-3Z"/>',
   registry:'<path d="M5 3h11l3 3v15H5ZM15 3v4h4M8 11h8M8 15h8M8 19h5"/>',
   upload:'<path d="M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5"/>',
   refresh:'<path d="M20 5v5h-5M20 10a8.5 8.5 0 1 0 1 6"/>'
@@ -335,7 +343,9 @@ const hexRgb = h => [1,3,5].map(i => parseInt(h.slice(i, i+2), 16));
 
 /* ============ أدوات الرسم (الوحدات بالمليمتر) ============ */
 let K = 1;                      // بكسل لكل مليمتر في الرسم الحالي
-const FAM = {a:'Alexandria, Tahoma, sans-serif', r:'Roman, Georgia, serif'};
+// خط البطاقات: ثمانية (افتراضي) أو ألكسندريا خط المنيو. العناوين الكبيرة بثمانية سيرف
+const ALEX = 'Alexandria, Tahoma, sans-serif', THM_SANS = '"Thmanyah Sans", Alexandria, Tahoma, sans-serif', THM_SERIF = '"Thmanyah Serif Display", "Thmanyah Sans", Alexandria, Tahoma, sans-serif';
+const FAM = {a:THM_SANS, d:THM_SERIF, r:'Roman, Georgia, serif'};
 function setFont(x, w, s, fam='a') { x.font = `${fam==='r' ? 'italic ' : ''}${w} ${s*K}px ${FAM[fam]}`; }
 function mw(x, t, s, w=400, fam='a') { x.save(); x.setTransform(1,0,0,1,0,0); setFont(x, w, s, fam); const v = x.measureText(t).width / K; x.restore(); return v; }
 // يكتب نصًا بحجمه الحقيقي بالبكسل، ثم يعيد التحويل
@@ -344,24 +354,24 @@ function text(x, t, X, Y, {s=4, w=400, c='#000', align='center', fam='a', dir='r
   x.direction = dir; x.textAlign = align; x.textBaseline = 'middle'; x.fillStyle = c;
   x.fillText(t, X*K, Y*K); x.restore();
 }
-function wrap(x, str, s, maxW, w=400) {
+function wrap(x, str, s, maxW, w=400, fam='a') {
   const out = [];
   for (const para of String(str||'').split('\n')) {
     const words = para.trim().split(/\s+/).filter(Boolean);
     if (!words.length) continue;
     let line = words[0];
-    for (const wd of words.slice(1)) { const t = line + ' ' + wd; if (mw(x, t, s, w) <= maxW) line = t; else { out.push(line); line = wd; } }
+    for (const wd of words.slice(1)) { const t = line + ' ' + wd; if (mw(x, t, s, w, fam) <= maxW) line = t; else { out.push(line); line = wd; } }
     out.push(line);
   }
   return out;
 }
 // أكبر خط يتسع للنص داخل المساحة
-function fit(x, str, {w, h, max, min, lh=1.6, weight=500, lines=99}) {
+function fit(x, str, {w, h, max, min, lh=1.6, weight=500, lines=99, fam='a'}) {
   for (let s = max; s >= min; s -= .15) {
-    const L = wrap(x, str, s, w, weight);
-    if (L.length <= lines && L.length*s*lh <= h && Math.max(0, ...L.map(l => mw(x, l, s, weight))) <= w) return {s, L};
+    const L = wrap(x, str, s, w, weight, fam);
+    if (L.length <= lines && L.length*s*lh <= h && Math.max(0, ...L.map(l => mw(x, l, s, weight, fam))) <= w) return {s, L};
   }
-  return {s:min, L:wrap(x, str, min, w, weight).slice(0, lines)};
+  return {s:min, L:wrap(x, str, min, w, weight, fam).slice(0, lines)};
 }
 function lines(x, L, s, lh, X, top, o) { L.forEach((l, i) => text(x, l, X, top + s*lh*(i+.5), {s, ...o})); }
 // مقاطع بأنماط مختلفة في سطر واحد، بالترتيب من اليمين
@@ -400,6 +410,217 @@ function tri(x, cx, cy, s, c) { const h = s*.78; x.fillStyle = c; x.beginPath();
 function logo(x, A, cx, y, w, word=false) { const h = w*101.89/(word ? 163 : 314.81); x.drawImage(word ? A.word : A.logo, cx-w/2, y, w, h); return h; }
 function riyal(x, X, Y, h, c) { x.save(); x.fillStyle = c; x.translate(X, Y); const k = h/1256.39; x.scale(k, k); x.fill(RIYAL); x.restore(); return 1124.14*h/1256.39; }
 
+/* ============ تصاميم الجوال (ستوري، سناب، خلفية، منشور) ============ */
+// المساحة الآمنة: النصوص تبقى بعيدة عن أشرطة التطبيقات وساعة شاشة القفل
+const PHONE_FMT = {
+  story:{size:[108, 192], label:'ستوري إنستقرام وسناب', px:'1080 × 1920', safe:[.11, .86], tip:'النصوص بعيدة عن أشرطة التطبيق فوق وتحت'},
+  wall:{size:[129, 279.6], label:'خلفية جوال', px:'1290 × 2796', safe:[.34, .86], tip:'أعلى الشاشة فاضي عشان الساعة'},
+  post:{size:[108, 135], label:'منشور إنستقرام', px:'1080 × 1350', safe:[.07, .93], tip:'مقاس المنشور الطولي'}
+};
+const T = v => String(v ?? '').trim();
+const LOGO_W = 27, logoH = k => LOGO_W*k*101.89/314.81;
+const startY = (b, h, foot) => b.t + Math.max(0, (b.b - foot - b.t - h)/2);
+function pbg(x, W, H, P, A, k, o={}) {
+  ground(x, W, H, P, o.gx ?? .3, o.gy ?? .22);
+  ripple(x, A.ripple, W + 4*k, H*.1, 130*k, 168, o.r1 ?? .12);
+  ripple(x, A.ripple, -6*k, H*.9, 150*k, -12, o.r2 ?? .14);
+  frame(x, W, H, P, 5*k, 3*k);
+}
+function plogo(x, A, W, b, cx = W/2) { const w = LOGO_W*b.k, h = logoH(b.k); x.drawImage(A.logo, cx - w/2, b.b - h, w, h); }
+function pill(x, t, X, cy, s, P, {solid=false, align='center', maxW=999}={}) {
+  while (s > 2.6 && mw(x, t, s, 550) + s*2.8 > maxW) s -= .1;
+  const w = mw(x, t, s, 550) + s*2.8, h = s*2.3, l = align === 'right' ? X - w : X - w/2;
+  x.save(); x.beginPath(); x.roundRect(l, cy - h/2, w, h, h/2);
+  if (solid) { x.fillStyle = P.accent; x.fill(); } else { x.strokeStyle = P.accent; x.globalAlpha = .75; x.lineWidth = s*.07; x.stroke(); }
+  x.restore(); text(x, t, l + w/2, cy, {s, w:550, c:solid ? P.bg : P.accent});
+}
+function tag(x, t, cx, cy, s, P) { const w = mw(x, t, s, 500); text(x, t, cx, cy, {s, w:500, c:P.accent}); tri(x, cx + w/2 + s*1.1, cy, s*.6, P.accent); tri(x, cx - w/2 - s*1.1, cy, s*.6, P.accent); }
+function price(x, v, cx, cy, s, P) {
+  const nw = mw(x, v, s, 700, 'd'), rh = s*.74, rw = 1124.14*rh/1256.39, g = s*.3, tw = nw + g + rw;
+  text(x, v, cx + tw/2, cy, {s, w:700, c:P.ink, align:'right', fam:'d', dir:'ltr'}); riyal(x, cx - tw/2, cy - rh/2, rh, P.accent);
+}
+const tH = (f, lh) => f ? f.L.length*f.s*lh : 0;
+
+// كل تصميم: اسمه، هل يحتاج صورة، محتواه الافتراضي، ودالة الرسم
+const PL = {
+  frame:{n:'صورة بإطار', pic:1, def:{shape:'arch', title:'صباحكم إدما', sub:'قهوة مختصة تُحضَّر على مهل'},
+    draw(x, d, W, H, P, A, b) {
+      const k = b.k, m = b.m, img = PHOTO || A.sample, cw = W - 2*m; pbg(x, W, H, P, A, k);
+      const title = T(d.title), sub = T(d.sub), foot = logoH(k) + 8*k;
+      const tf = title ? fit(x, title, {w:cw - 4*k, h:28*k, max:12*k, min:6*k, lh:1.3, weight:700, lines:2, fam:'d'}) : null;
+      const sf = sub ? fit(x, sub, {w:cw - 10*k, h:16*k, max:4.6*k, min:3.2*k, lh:1.6, weight:400, lines:3}) : null;
+      const textH = tH(tf, 1.3) + (sf ? 3*k + tH(sf, 1.6) : 0), room = b.b - b.t - foot - (textH ? textH + 8*k : 0);
+      const circ = d.shape === 'circle', bw = circ ? Math.min(cw, room) : cw, bh = Math.max(20*k, Math.min(room, circ ? bw : cw*1.5));
+      let y = startY(b, bh + (textH ? textH + 8*k : 0), foot);
+      shape(x, img, {x:(W - bw)/2, y, w:bw, h:bh}, {...d, frame:d.shape}, P, A);
+      y += bh + 8*k;
+      if (tf) { lines(x, tf.L, tf.s, 1.3, W/2, y, {w:700, c:P.ink, fam:'d'}); y += tH(tf, 1.3) + 3*k; }
+      if (sf) lines(x, sf.L, sf.s, 1.6, W/2, y, {c:P.dim});
+      plogo(x, A, W, b);
+    }},
+  full:{n:'صورة كاملة', pic:1, def:{eyebrow:'Specialty coffee', title:'حكاية أكوابنا', sub:'حول أكوابنا يلتفّ خط المسند، كتابة الجزيرة العربية القديمة'},
+    draw(x, d, W, H, P, A, b) {
+      const k = b.k, m = b.m, img = PHOTO || A.sample, c = hexRgb(P.bg);
+      x.fillStyle = P.bg; x.fillRect(0, 0, W, H); cover(x, img, {x:0, y:0, w:W, h:H}, d);
+      const sub = T(d.sub), title = T(d.title), eb = T(d.eyebrow);
+      const sf = sub ? fit(x, sub, {w:W - 2*m - 8*k, h:20*k, max:4.6*k, min:3.2*k, lh:1.6, weight:400, lines:3}) : null;
+      const tf = title ? fit(x, title, {w:W - 2*m, h:32*k, max:13*k, min:6*k, lh:1.25, weight:700, lines:2, fam:'d'}) : null;
+      // التدرّج يبدأ فوق النص بمسافة كافية حتى يبقى مقروءًا على أي صورة
+      const top = b.b - logoH(k) - 7*k - (sf ? tH(sf, 1.6) + 3*k : 0) - (tf ? tH(tf, 1.25) + 3*k : 0) - (eb ? 9*k : 0);
+      const g0 = Math.max(0, Math.min(H*.45, top - 34*k)), g = x.createLinearGradient(0, g0, 0, H);
+      g.addColorStop(0, rgba(c, 0)); g.addColorStop(Math.min(.6, Math.max(.2, (top - g0)/(H - g0))), rgba(c, .78)); g.addColorStop(1, rgba(c, .97));
+      x.fillStyle = g; x.fillRect(0, g0, W, H - g0);
+      const tg = x.createLinearGradient(0, 0, 0, H*.25); tg.addColorStop(0, rgba(c, b.wall ? .5 : .3)); tg.addColorStop(1, rgba(c, 0));
+      x.fillStyle = tg; x.fillRect(0, 0, W, H*.25);
+      frame(x, W, H, P, 5*k, 3*k); plogo(x, A, W, b);
+      let y = b.b - logoH(k) - 7*k;
+      if (sf) { y -= tH(sf, 1.6); lines(x, sf.L, sf.s, 1.6, W/2, y, {c:P.dim}); y -= 3*k; }
+      if (tf) { y -= tH(tf, 1.25); lines(x, tf.L, tf.s, 1.25, W/2, y, {w:700, c:P.ink, fam:'d'}); y -= 3*k; }
+      if (eb) text(x, eb, W/2, y - 4.5*k, {s:5.2*k, c:P.accent, fam:'r', dir:'ltr'});
+    }},
+  occasion:{n:'تهنئة', def:{eyebrow:'Eid Mubarak', title:'عيدكم مبارك', sub:'وكل عام وأنتم بخير'},
+    draw(x, d, W, H, P, A, b) {
+      const k = b.k, m = b.m; pbg(x, W, H, P, A, k, {gx:.5, gy:.4, r1:.17, r2:.19});
+      const title = T(d.title), eb = T(d.eyebrow), sub = T(d.sub), foot = logoH(k) + 8*k, D = Math.min(W*.46, (b.b - b.t)*.32);
+      const tf = title ? fit(x, title, {w:W - 2*m - 4*k, h:48*k, max:17*k, min:7*k, lh:1.25, weight:700, lines:3, fam:'d'}) : null;
+      const sf = sub ? fit(x, sub, {w:W - 2*m - 10*k, h:14*k, max:5.2*k, min:3.4*k, lh:1.55, weight:400, lines:2}) : null;
+      const ebH = eb ? 10*k : 0;
+      let y = startY(b, D + 9*k + ebH + tH(tf, 1.25) + (sf ? 4*k + tH(sf, 1.55) : 0), foot);
+      medallion(x, A, W/2, y + D/2, D, D*.32); y += D + 9*k;
+      if (eb) { text(x, eb, W/2, y + 3.5*k, {s:5.6*k, c:P.accent, fam:'r', dir:'ltr'}); y += ebH; }
+      if (tf) { lines(x, tf.L, tf.s, 1.25, W/2, y, {w:700, c:P.ink, fam:'d'}); y += tH(tf, 1.25); }
+      if (sf) lines(x, sf.L, sf.s, 1.55, W/2, y + 4*k, {c:P.dim});
+      plogo(x, A, W, b);
+    }},
+  product:{n:'جديدنا', pic:1, def:{badge:'جديد', title:'سبانش لاتيه', sub:'إسبريسو مع حليب مكثّف محلّى، بارد أو حار', price:'18'},
+    draw(x, d, W, H, P, A, b) {
+      const k = b.k, m = b.m, img = PHOTO || A.sample; pbg(x, W, H, P, A, k, {gx:.5, gy:.3});
+      const badge = T(d.badge), title = T(d.title), sub = T(d.sub), pr = T(d.price).replace(/[^\d.,]/g, ''), foot = logoH(k) + 8*k;
+      const tf = title ? fit(x, title, {w:W - 2*m, h:28*k, max:12*k, min:6*k, lh:1.25, weight:700, lines:2, fam:'d'}) : null;
+      const sf = sub ? fit(x, sub, {w:W - 2*m - 12*k, h:16*k, max:4.6*k, min:3.2*k, lh:1.6, weight:400, lines:3}) : null;
+      const textH = tH(tf, 1.25) + (sf ? 3*k + tH(sf, 1.6) : 0) + (pr ? 18*k : 0), bH = badge ? 13*k : 0;
+      const D = Math.max(30*k, Math.min(W - 2*m - 6*k, b.b - b.t - foot - textH - bH - 8*k));
+      let y = startY(b, bH + D + 8*k + textH, foot);
+      if (badge) { pill(x, badge, W/2, y + 4*k, 4.4*k, P, {solid:true, maxW:W - 2*m}); y += bH; }
+      const cx = W/2, cy = y + D/2, win = D*.852;
+      x.save(); x.beginPath(); x.arc(cx, cy, win/2, 0, Math.PI*2); x.clip(); cover(x, img, {x:cx - win/2, y:cy - win/2, w:win, h:win}, d); x.restore();
+      x.drawImage(A.rim, cx - D/2, cy - D/2, D, D);
+      y += D + 8*k;
+      if (tf) { lines(x, tf.L, tf.s, 1.25, W/2, y, {w:700, c:P.ink, fam:'d'}); y += tH(tf, 1.25); }
+      if (sf) { y += 3*k; lines(x, sf.L, sf.s, 1.6, W/2, y, {c:P.dim}); y += tH(sf, 1.6); }
+      if (pr) price(x, pr, W/2, y + 12*k, 10*k, P);
+      plogo(x, A, W, b);
+    }},
+  offer:{n:'عرض', def:{eyebrow:'عرض خاص', title:'القهوة الثانية علينا', sub:'اطلب أي مشروب قهوة، والثاني من نفس الحجم هدية منّا', note:'من الأحد إلى الخميس'},
+    draw(x, d, W, H, P, A, b) {
+      const k = b.k, m = b.m; pbg(x, W, H, P, A, k, {gx:.75, gy:.3, r1:.16, r2:.16});
+      const RD = W*.9; x.save(); x.globalAlpha = .3; x.drawImage(A.rim, W*.92 - RD/2, b.t + 4*k - RD/2, RD, RD); x.restore();
+      const R = W - m - 3*k, cw = W - 2*m - 6*k, eb = T(d.eyebrow), title = T(d.title), sub = T(d.sub), note = T(d.note), foot = logoH(k) + 8*k;
+      const tf = title ? fit(x, title, {w:cw, h:76*k, max:18*k, min:7*k, lh:1.2, weight:700, lines:4, fam:'d'}) : null;
+      const sf = sub ? fit(x, sub, {w:cw - 4*k, h:24*k, max:5*k, min:3.4*k, lh:1.6, weight:400, lines:4}) : null;
+      let y = startY(b, (eb ? 14*k : 0) + tH(tf, 1.2) + 12*k + tH(sf, 1.6) + (note ? 15*k : 0), foot);
+      if (eb) { pill(x, eb, R, y + 4.5*k, 4.4*k, P, {align:'right', maxW:cw}); y += 14*k; }
+      if (tf) { lines(x, tf.L, tf.s, 1.2, R, y, {w:700, c:P.ink, fam:'d', align:'right'}); y += tH(tf, 1.2); }
+      y += 5*k; x.save(); x.strokeStyle = P.accent; x.lineWidth = .35*k; x.beginPath(); x.moveTo(R, y); x.lineTo(R - 22*k, y); x.stroke(); x.restore(); y += 7*k;
+      if (sf) { lines(x, sf.L, sf.s, 1.6, R, y, {c:P.dim, align:'right'}); y += tH(sf, 1.6); }
+      if (note) pill(x, note, R, y + 9*k, 4.2*k, P, {solid:true, align:'right', maxW:cw});
+      plogo(x, A, W, b, R - LOGO_W*k/2);
+    }},
+  hours:{n:'أوقات العمل', def:{eyebrow:'أوقات العمل', title:'حيّاكم الله', rows:'السبت – الخميس | 6:30 ص – 12:00 م\nالجمعة | 4:00 م – 12:30 ص', note:'نسعد بزيارتكم'},
+    draw(x, d, W, H, P, A, b) {
+      const k = b.k, m = b.m; pbg(x, W, H, P, A, k, {gx:.5, gy:.25});
+      const rows = T(d.rows).split('\n').map(l => l.trim()).filter(Boolean).slice(0, 7).map(l => { const i = l.indexOf('|'); return i < 0 ? ['', l] : [l.slice(0, i).trim(), l.slice(i + 1).trim()]; });
+      const eb = T(d.eyebrow), title = T(d.title), note = T(d.note), cw = W - 2*m - 6*k, foot = logoH(k) + 8*k;
+      const tf = title ? fit(x, title, {w:cw, h:30*k, max:13*k, min:6*k, lh:1.25, weight:700, lines:2, fam:'d'}) : null;
+      const rowH = 19*k, mk = 11*k, mh = mk*101.89/134.07;
+      let y = startY(b, mh + 6*k + (eb ? 10*k : 0) + tH(tf, 1.25) + 8*k + rows.length*rowH + (note ? 12*k : 0), foot);
+      x.drawImage(A.mark, W/2 - mk/2, y, mk, mh); y += mh + 6*k;
+      if (eb) { tag(x, eb, W/2, y + 3*k, 4.6*k, P); y += 10*k; }
+      if (tf) { lines(x, tf.L, tf.s, 1.25, W/2, y, {w:700, c:P.ink, fam:'d'}); y += tH(tf, 1.25); }
+      y += 8*k;
+      x.save(); x.strokeStyle = P.line; x.lineWidth = .3*k;
+      for (let i = 0; i <= rows.length && rows.length; i++) { x.beginPath(); x.moveTo(m + 3*k, y + i*rowH); x.lineTo(W - m - 3*k, y + i*rowH); x.stroke(); }
+      x.restore();
+      rows.forEach(([day, time], i) => {
+        const ry = y + i*rowH;
+        if (day) { const f = fit(x, day, {w:cw, h:6*k, max:4.4*k, min:3*k, lh:1.2, weight:400, lines:1}); text(x, f.L[0] || '', W/2, ry + 5.6*k, {s:f.s, c:P.dim}); }
+        const f = fit(x, time, {w:cw, h:8*k, max:6.4*k, min:3.6*k, lh:1.2, weight:600, lines:1});
+        text(x, f.L[0] || '', W/2, ry + (day ? 12.8*k : rowH/2), {s:f.s, w:600, c:P.ink});
+      });
+      y += rows.length*rowH;
+      if (note) { const f = fit(x, note, {w:cw, h:7*k, max:4.6*k, min:3.2*k, lh:1.2, weight:500, lines:1}); text(x, f.L[0] || '', W/2, y + 7*k, {s:f.s, w:500, c:P.accent}); }
+      plogo(x, A, W, b);
+    }},
+  notice:{n:'إعلان', def:{eyebrow:'تنبيه', title:'مغلقين اليوم للصيانة', sub:'نرجع لكم بكرة من الساعة 7 الصبح، ونعتذر عن الإزعاج'},
+    draw(x, d, W, H, P, A, b) {
+      const k = b.k, m = b.m; pbg(x, W, H, P, A, k, {gx:.5, gy:.35});
+      const mwid = W*.86, mh = mwid*101.89/134.07;
+      x.save(); x.globalAlpha = .07; x.drawImage(A.mark, W/2 - mwid/2, (b.t + b.b)/2 - mh/2 - 8*k, mwid, mh); x.restore();
+      const eb = T(d.eyebrow), title = T(d.title), sub = T(d.sub), cw = W - 2*m - 6*k, foot = logoH(k) + 8*k;
+      const tf = title ? fit(x, title, {w:cw, h:64*k, max:15*k, min:7*k, lh:1.25, weight:700, lines:4, fam:'d'}) : null;
+      const sf = sub ? fit(x, sub, {w:cw - 6*k, h:26*k, max:5*k, min:3.4*k, lh:1.6, weight:400, lines:4}) : null;
+      let y = startY(b, (eb ? 12*k : 0) + tH(tf, 1.25) + 14*k + tH(sf, 1.6), foot);
+      if (eb) { tag(x, eb, W/2, y + 3.5*k, 4.8*k, P); y += 12*k; }
+      if (tf) { lines(x, tf.L, tf.s, 1.25, W/2, y, {w:700, c:P.ink, fam:'d'}); y += tH(tf, 1.25); }
+      y += 7*k; divider(x, W/2, y, P, 14*k); y += 7*k;
+      if (sf) lines(x, sf.L, sf.s, 1.6, W/2, y, {c:P.dim});
+      plogo(x, A, W, b);
+    }},
+  hiring:{n:'توظيف', def:{eyebrow:'انضم لفريقنا', title:'نبحث عن باريستا', rows:'خبرة في القهوة المختصة\nشغف بخدمة الضيوف\nدوام كامل في الشملي', contact:'أرسل سيرتك الذاتية على الخاص'},
+    draw(x, d, W, H, P, A, b) {
+      const k = b.k, m = b.m; pbg(x, W, H, P, A, k, {gx:.3, gy:.3});
+      const items = T(d.rows).split('\n').map(l => l.trim()).filter(Boolean).slice(0, 6);
+      const eb = T(d.eyebrow), title = T(d.title), contact = T(d.contact), cw = W - 2*m - 8*k, foot = logoH(k) + 8*k;
+      const tf = title ? fit(x, title, {w:cw, h:44*k, max:15*k, min:7*k, lh:1.22, weight:700, lines:3, fam:'d'}) : null;
+      const its = items.map(t => fit(x, t, {w:cw - 8*k, h:12*k, max:5*k, min:3.4*k, lh:1.45, weight:500, lines:2}));
+      const ih = its.reduce((a, f) => a + tH(f, 1.45) + 4*k, 0);
+      let y = startY(b, (eb ? 13*k : 0) + tH(tf, 1.22) + 10*k + ih + (contact ? 16*k : 0), foot);
+      if (eb) { pill(x, eb, W/2, y + 4.5*k, 4.4*k, P, {maxW:cw}); y += 13*k; }
+      if (tf) { lines(x, tf.L, tf.s, 1.22, W/2, y, {w:700, c:P.ink, fam:'d'}); y += tH(tf, 1.22); }
+      y += 10*k;
+      if (its.length) {
+        const colW = Math.max(...its.map(f => Math.max(...f.L.map(l => mw(x, l, f.s, 500))))) + 7*k, R = W/2 + colW/2;
+        its.forEach(f => { tri(x, R - 1.6*k, y + f.s*1.45/2, 3*k, P.accent); lines(x, f.L, f.s, 1.45, R - 6*k, y, {w:500, c:P.ink, align:'right'}); y += tH(f, 1.45) + 4*k; });
+      }
+      if (contact) pill(x, contact, W/2, y + 9*k, 4.2*k, P, {solid:true, maxW:cw});
+      plogo(x, A, W, b);
+    }},
+  quote:{n:'عبارة', def:{title:'خذ وقتك، القهوة تستاهل', sub:''},
+    draw(x, d, W, H, P, A, b) {
+      const k = b.k, m = b.m; pbg(x, W, H, P, A, k, {gx:.5, gy:.45, r1:.15, r2:.17});
+      const q = T(d.title), sub = T(d.sub), cw = W - 2*m - 8*k, foot = logoH(k) + 8*k;
+      const qf = q ? fit(x, q, {w:cw, h:80*k, max:14*k, min:6*k, lh:1.45, weight:500, lines:6, fam:'d'}) : null;
+      let y = startY(b, 24*k + tH(qf, 1.45) + (sub ? 18*k : 0), foot);
+      text(x, '“', W/2, y + 14*k, {s:38*k, c:P.accent, fam:'r', dir:'ltr'}); y += 24*k;
+      if (qf) { lines(x, qf.L, qf.s, 1.45, W/2, y, {w:500, c:P.ink, fam:'d'}); y += tH(qf, 1.45); }
+      if (sub) { y += 8*k; divider(x, W/2, y, P, 10*k); const f = fit(x, sub, {w:cw, h:7*k, max:4.6*k, min:3.2*k, lh:1.2, weight:500, lines:1}); text(x, f.L[0] || '', W/2, y + 8*k, {s:f.s, w:500, c:P.accent}); }
+      plogo(x, A, W, b);
+    }},
+  pattern:{n:'خلفية الهوية', def:{title:''},
+    draw(x, d, W, H, P, A, b) {
+      const k = b.k; ground(x, W, H, P, .5, .5);
+      ripple(x, A.ripple, W*.5, H*.52, H*1.05, 8, .2);
+      ripple(x, A.ripple, -W*.1, H*.15, W*1.5, 160, .13);
+      ripple(x, A.ripple, W*1.05, H*.88, W*1.4, -24, .15);
+      const D = Math.min(W*.62, (b.b - b.t)*.5), cy = (b.t + b.b)/2 - 6*k;
+      medallion(x, A, W/2, cy, D, D*.33);
+      const t = T(d.title);
+      if (t) { const f = fit(x, t, {w:W - 30*k, h:14*k, max:8*k, min:4*k, lh:1.3, weight:700, lines:1, fam:'d'}); text(x, f.L[0] || '', W/2, cy + D/2 + 12*k, {s:f.s, w:700, c:P.ink, fam:'d'}); }
+      const ww = 16*k, wh = ww*101.89/163; x.drawImage(A.word, W/2 - ww/2, b.b - wh, ww, wh);
+    }}
+};
+const PKEYS = ['shape', 'eyebrow', 'title', 'sub', 'badge', 'price', 'rows', 'note', 'contact'];
+// كل تصميم يحتفظ بمحتواه لو انتقلت لتصميم ثاني ورجعت له
+function switchLayout(d, nl) {
+  if (!PL[nl] || d.layout === nl) return;
+  d.c = d.c && typeof d.c === 'object' ? d.c : {};
+  d.c[d.layout] = Object.fromEntries(PKEYS.map(k => [k, d[k]]));
+  Object.assign(d, PL[nl].def, d.c[nl] || {}); d.layout = nl;
+}
+const layoutData = (d, id) => id === d.layout ? d : {...d, ...PL[id].def, ...((d.c || {})[id] || {}), layout:id};
+const isL = (...ls) => d => ls.includes(d.layout);
+const hasPic = d => !!(PL[d.layout] || {}).pic;
+
 /* ============ القوالب ============ */
 // لإضافة قالب جديد: أضف عنصرًا لهذه القائمة (حقوله + قيمه الافتراضية + دالة الرسم)
 const STYLE = {k:'style', t:'seg', l:'النمط', o:[['dark','داكن'],['light','فاتح']]};
@@ -433,7 +654,7 @@ const TPL = [
 {
   id:'photo', name:'تصميم A5 بصورة', tab:'صورة A5', eye:'لأي مناسبة', file:'edma-a5',
   hint:'ارفع الصورة واختر شكل الإطار واكتب العنوان. اسحب الصورة داخل المعاينة لتحريكها.',
-  size:d => d.orient==='land' ? [210, 148] : [148, 210], sizeName:'A5',
+  size:d => d.orient==='land' ? [210, 148] : [148, 210], sizeName:'A5', pan:() => true,
   fields:[
     {k:'img', t:'image', l:'الصورة'},
     {k:'zoom', t:'range', l:'تكبير الصورة', min:1, max:3, step:.01},
@@ -680,8 +901,59 @@ const TPL = [
     const lw = 8*k*314.81/101.89; logo(x, A, W/2, H - fi - 5*k - 8*k, lw);
     if (d.showDate && d.date) text(x, arDate(d.date), W/2, H - fi - 5*k - 8*k - 5*k, {s:3.8*k, c:P.dim});
   }
+},
+{
+  id:'phone', name:'تصاميم الجوال', tab:'ستوري وخلفيات', eye:'سناب وإنستقرام وخلفية الجوال', file:'edma-phone',
+  hint:'اختر التصميم والمقاس، واكتب المحتوى. الصورة المرفوعة مشتركة مع قالب A5، واسحبها داخل المعاينة لتحريكها.',
+  size:d => (PHONE_FMT[d.format] || PHONE_FMT.story).size, sizeName:'سناب · إنستقرام',
+  exportK:() => 10, png:true, thumbs:true, pan:hasPic,
+  spec:d => { const f = PHONE_FMT[d.format] || PHONE_FMT.story; return `<span><b>${f.label}</b> · ${f.px} بكسل</span><span>${f.tip}</span>`; },
+  fields:[
+    {k:'layout', t:'layouts', l:'التصميم'},
+    {k:'format', t:'seg', l:'المقاس', o:[['story','ستوري وسناب'],['wall','خلفية جوال'],['post','منشور إنستقرام']]},
+    {k:'img', t:'image', l:'الصورة', when:hasPic},
+    {k:'zoom', t:'range', l:'تكبير الصورة', min:1, max:3, step:.01, when:hasPic},
+    {k:'shape', t:'seg', l:'شكل الإطار', o:[['arch','قوس'],['rect','مستطيل'],['circle','دائرة المسند']], when:isL('frame')},
+    {k:'eyebrow', t:'text', l:'سطر لاتيني صغير', ph:'اختياري', presets:['Specialty coffee','Good morning','Slow coffee'], when:isL('full')},
+    {k:'title', t:'text', l:'العنوان', ph:'اتركه فارغًا لصورة بدون نص', presets:['صباحكم إدما','عيدكم مبارك','رمضان كريم','جمعة مباركة','قريبًا'], when:isL('frame','full')},
+    {k:'sub', t:'area', l:'نص فرعي', rows:2, ph:'اختياري', when:isL('frame','full')},
+    {k:'title', t:'text', l:'التهنئة', presets:['عيدكم مبارك','رمضان كريم','جمعة مباركة','يوم التأسيس','اليوم الوطني السعودي','عام سعيد'], when:isL('occasion')},
+    {k:'eyebrow', t:'text', l:'سطر لاتيني صغير', ph:'اختياري', presets:['Eid Mubarak','Ramadan Kareem','Founding Day','Saudi National Day','Happy New Year'], when:isL('occasion')},
+    {k:'sub', t:'text', l:'سطر تحت التهنئة', ph:'اختياري', presets:['وكل عام وأنتم بخير','تقبّل الله منا ومنكم','دام عزك يا وطن'], when:isL('occasion')},
+    {k:'badge', t:'text', l:'الشارة', ph:'اختياري', presets:['جديد','لفترة محدودة','رجع لكم','الأكثر طلبًا'], when:isL('product')},
+    {k:'title', t:'text', l:'اسم المنتج', when:isL('product')},
+    {k:'sub', t:'area', l:'الوصف', rows:2, ph:'اختياري', when:isL('product')},
+    {k:'price', t:'num', l:'السعر بالريال', ph:'اختياري', when:isL('product')},
+    {k:'eyebrow', t:'text', l:'فوق العنوان', ph:'اختياري', presets:['عرض خاص','لفترة محدودة','عرض الافتتاح'], when:isL('offer')},
+    {k:'title', t:'area', l:'العرض', rows:2, presets:['القهوة الثانية علينا','خصم 20٪ على المشروبات','كوب مجاني مع كل 5 أكواب'], when:isL('offer')},
+    {k:'sub', t:'area', l:'التفاصيل', rows:2, ph:'اختياري', when:isL('offer')},
+    {k:'note', t:'text', l:'مدة العرض', ph:'مثال: من 1 إلى 15 يناير', when:isL('offer')},
+    {k:'eyebrow', t:'text', l:'العنوان الصغير', presets:['أوقات العمل','أوقات رمضان','أوقات العيد'], when:isL('hours')},
+    {k:'title', t:'text', l:'العنوان', ph:'اختياري', presets:['حيّاكم الله','نتشرّف بزيارتكم'], when:isL('hours')},
+    {k:'rows', t:'area', l:'الأوقات: سطر لكل يوم، وافصل الوقت بعلامة |', rows:4, when:isL('hours')},
+    {k:'note', t:'text', l:'ملاحظة', ph:'اختياري', when:isL('hours')},
+    {k:'eyebrow', t:'text', l:'نوع الإعلان', ph:'اختياري', presets:['تنبيه','إعلان','قريبًا'], when:isL('notice')},
+    {k:'title', t:'area', l:'الإعلان', rows:2, presets:['مغلقين اليوم للصيانة','نرجع لكم قريبًا','افتتاح فرعنا الجديد','تحديث أوقات العمل'], when:isL('notice')},
+    {k:'sub', t:'area', l:'التفاصيل', rows:2, ph:'اختياري', when:isL('notice')},
+    {k:'eyebrow', t:'text', l:'فوق العنوان', ph:'اختياري', presets:['انضم لفريقنا','فرصة عمل'], when:isL('hiring')},
+    {k:'title', t:'text', l:'الوظيفة', presets:['نبحث عن باريستا','نبحث عن كاشير','نبحث عن مشرف فرع'], when:isL('hiring')},
+    {k:'rows', t:'area', l:'المتطلبات: سطر لكل نقطة', rows:4, when:isL('hiring')},
+    {k:'contact', t:'text', l:'طريقة التقديم', ph:'اختياري', presets:['أرسل سيرتك الذاتية على الخاص','قدّم من الرابط في البايو'], when:isL('hiring')},
+    {k:'title', t:'area', l:'العبارة', rows:3, presets:['خذ وقتك، القهوة تستاهل','صباحك قهوة','كوب يجمعنا','القهوة حديث ما ينتهي'], when:isL('quote')},
+    {k:'sub', t:'text', l:'القائل أو سطر صغير', ph:'اختياري', when:isL('quote')},
+    {k:'title', t:'text', l:'عبارة قصيرة', ph:'اختياري، اتركها فارغة لخلفية بدون نص', presets:['صباحك إدما','بسم الله'], when:isL('pattern')},
+    STYLE
+  ],
+  def:() => ({layout:'frame', format:'story', zoom:1, ox:0, oy:0, shape:'arch', eyebrow:'', title:'', sub:'', badge:'', price:'', rows:'', note:'', contact:'', ...PL.frame.def, style:'dark', c:{}}),
+  draw(x, d, W, H, P, A) {
+    const F = PHONE_FMT[d.format] || PHONE_FMT.story, k = W/108;
+    (PL[d.layout] || PL.frame).draw(x, d, W, H, P, A, {t:H*F.safe[0], b:H*F.safe[1], m:9*k, k, wall:d.format === 'wall'});
+  }
 }
 ];
+// خيار الخط في كل القوالب
+const FONT = {k:'font', t:'seg', l:'الخط', o:[['thm','ثمانية'],['edma','ألكسندريا (خط المنيو)']]};
+TPL.forEach(t => { const i = t.fields.indexOf(STYLE); t.fields.splice(i < 0 ? t.fields.length : i + 1, 0, FONT); const def = t.def; t.def = () => ({font:'thm', ...def()}); });
 const byId = id => TPL.find(t => t.id === id) || TPL[0];
 
 /* ============ الصورة المرفوعة ============ */
@@ -721,6 +993,7 @@ function sane(o) {
   base.tpl = TPL.some(t => t.id === o.tpl) ? o.tpl : base.tpl;
   base.paper = o.paper === 'a4' ? 'a4' : 'card';
   base.tool = o.tool === 'registry' ? 'registry' : null;
+  const ph = base.v.phone; if (!PL[ph.layout]) ph.layout = 'frame'; if (!PHONE_FMT[ph.format]) ph.format = 'story'; if (!ph.c || typeof ph.c !== 'object') ph.c = {};
   const r = o.reg || {};
   base.reg = {q:String(r.q || ''), f:['all', 'on', 'used', 'bad'].includes(r.f) ? r.f : 'all', sel:String(r.sel || '').replace(/[^A-Z0-9-]/g, '')};
   return base;
@@ -742,6 +1015,7 @@ function fieldHTML(f, d) {
     case 'range': return `<div class="f"><label for="${id}">${f.l}<span id="${id}-o">${Math.round((+v||1)*100)}%</span></label><input type="range" id="${id}" data-k="${f.k}" min="${f.min}" max="${f.max}" step="${f.step}" value="${esc(v)}"></div>`;
     case 'date': return `<div class="f"><label for="${id}">${f.l}<span class="tog"><input type="checkbox" id="${id}-on" data-k="${f.opt}" ${d[f.opt] ? 'checked' : ''}${off}>إظهار في البطاقة</span></label><input type="date" id="${id}" data-k="${f.k}" value="${esc(v)}"${off}></div>`;
     case 'code': return `<div class="f"><label for="${id}">${f.l}</label><div class="row"><input type="text" id="${id}" data-k="${f.k}" value="${esc(v)}" dir="ltr" spellcheck="false"${off}>${off ? '' : `<button type="button" class="mini" id="${id}-new" data-act="code">${icon('refresh')}رقم جديد</button>`}</div></div>`;
+    case 'layouts': return `<div class="f"><span class="lab" id="${id}-l">${f.l}<span>${esc((PL[v] || PL.frame).n)}</span></span><div class="lays" role="group" aria-labelledby="${id}-l">${Object.entries(PL).map(([k, L]) => `<button type="button" id="${id}-${k}" data-lay="${k}" aria-pressed="${v===k}"><canvas data-thumb="${k}" width="46" height="82" aria-hidden="true"></canvas><span>${L.n}</span></button>`).join('')}</div></div>`;
     case 'image': return `<div class="f"><span class="lab">${f.l}<span>${PHOTO ? 'صورتك' : 'صورة تجريبية'}</span></span><div class="row"><label class="file">${icon('upload')}<span>${PHOTO ? 'تغيير الصورة' : 'اختيار صورة'}</span><input type="file" id="${id}" accept="image/*"></label>${PHOTO ? `<button type="button" class="mini" data-act="unphoto">إزالة</button>` : ''}</div></div>`;
   }
   return '';
@@ -750,7 +1024,19 @@ function buildForm() {
   const t = cur(), d = val();
   $('#form').innerHTML = t.fields.filter(f => !f.when || f.when(d)).map(f => fieldHTML(f, d)).join('');
   if (t.id === 'gift') lastGiftKey = giftKey();
+  if (t.thumbs) drawThumbs();
 }
+// الصور المصغرة للتصاميم، بالمحتوى والمقاس والنمط الحالي
+function drawThumbs(only) {
+  const t = cur(); if (!t.thumbs || !ART) return;
+  const keep = PH, d = val(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  document.querySelectorAll('canvas[data-thumb]').forEach(c => {
+    const id = c.dataset.thumb; if (!PL[id] || (only && id !== only)) return;
+    const td = layoutData(d, id), [W] = t.size(td); paint(c, t, td, 46*dpr/W);
+  });
+  PH = keep;
+}
+const canPan = () => { const t = cur(); return !S.tool && !!t.pan && t.pan(val()); };
 const TOOLS = [{id:'registry', tab:'سجل الرصيد', sizeName:'تحقق وخصم'}];
 function buildTabs() {
   const on = id => S.tool ? id === S.tool : id === S.tpl;
@@ -769,10 +1055,11 @@ function showMeta() {
   $('#eye').innerHTML = icon('trio') + esc(t.eye);
   $('#name').textContent = t.name;
   $('#hint').textContent = t.hint;
+  $('#pdf').hidden = !!t.png;
   $('#spec').innerHTML = (t.spec && t.spec(d)) || `<span>${t.sizeName.includes('مم') ? '' : `<b>${esc(t.sizeName.split(' ·')[0])}</b> · `}${w} × ${h} مم</span><span>طباعة بدقة ${DPI} DPI</span>${lay.n > 1 ? `<span>${lay.n} نسخ في ورقة A4</span>` : ''}`;
   const row = $('#paperRow');
-  row.hidden = lay.n < 2;
-  if (lay.n < 2 && S.paper === 'a4') S.paper = 'card';
+  row.hidden = lay.n < 2 || !!t.png;
+  if ((lay.n < 2 || t.png) && S.paper === 'a4') S.paper = 'card';
   $('#paper').innerHTML = [['card', 'بحجم البطاقة'], ['a4', `A4 · ${lay.n} نسخ مع علامات القص`]].map(([k, l]) => `<button type="button" id="paper-${k}" data-paper="${k}" aria-pressed="${S.paper===k}">${l}</button>`).join('');
 }
 function choose(id) {
@@ -787,6 +1074,7 @@ function choose(id) {
 const cv = $('#cv'), desk = $('#desk');
 let ART = null, queued = false;
 function paint(canvas, t, d, k) {
+  const thm = d.font !== 'edma'; FAM.a = thm ? THM_SANS : ALEX; FAM.d = thm ? THM_SERIF : ALEX;
   const [W, H] = t.size(d);
   canvas.width = Math.round(W*k); canvas.height = Math.round(H*k);
   const x = canvas.getContext('2d'); K = k;
@@ -805,7 +1093,8 @@ function render() {
     const css = Math.max(.5, Math.min(bw/W, bh/H)), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     paint(cv, t, d, Math.min(css*dpr, 14));
     cv.style.width = (W*css) + 'px'; cv.style.height = (H*css) + 'px';
-    cv.classList.toggle('pan', t.id === 'photo');
+    cv.classList.toggle('pan', canPan());
+    if (t.thumbs) drawThumbs(d.layout);
     cv.setAttribute('aria-label', 'معاينة: ' + t.name);
   });
 }
@@ -896,6 +1185,7 @@ form.addEventListener('change', e => { if (e.target.type === 'file' && e.target.
 form.addEventListener('submit', e => e.preventDefault());
 form.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.lay) { switchLayout(val(), b.dataset.lay); save(); buildForm(); showMeta(); render(); return; }
   if (b.dataset.seg) { setVal(b.dataset.seg, b.dataset.val); buildForm(); showMeta(); return; }
   if (b.dataset.preset) { setVal(b.dataset.preset, b.dataset.val); const el = $('#' + fid(b.dataset.preset)); if (el) el.value = b.dataset.val; return; }
   if (b.dataset.act === 'code') { const c = uniqueCode(); setVal('code', c); $('#' + fid('code')).value = c; return; }
@@ -914,7 +1204,7 @@ addEventListener('hashchange', () => { const h = location.hash.slice(1); if ([..
 
 // تحريك الصورة بالسحب
 let drag = null;
-cv.addEventListener('pointerdown', e => { if (S.tpl !== 'photo' || !PH) return; drag = {x:e.clientX, y:e.clientY, ox:val().ox||0, oy:val().oy||0}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointerdown', e => { if (!canPan() || !PH) return; drag = {x:e.clientX, y:e.clientY, ox:val().ox||0, oy:val().oy||0}; cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', e => {
   if (!drag || !PH) return;
   const mmPerPx = cur().size(val())[0] / cv.clientWidth, d = val();
@@ -928,7 +1218,7 @@ cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', 
 // إسقاط صورة على المعاينة
 desk.addEventListener('dragover', e => { e.preventDefault(); desk.classList.add('drop'); });
 desk.addEventListener('dragleave', () => desk.classList.remove('drop'));
-desk.addEventListener('drop', e => { e.preventDefault(); desk.classList.remove('drop'); const f = e.dataTransfer.files[0]; if (f && f.type.startsWith('image/')) { if (S.tpl !== 'photo') choose('photo'); loadPhoto(f); } });
+desk.addEventListener('drop', e => { e.preventDefault(); desk.classList.remove('drop'); const f = e.dataTransfer.files[0]; if (f && f.type.startsWith('image/')) { if (S.tpl === 'phone' && !canPan()) switchLayout(val(), 'full'); else if (!cur().pan) choose('photo'); loadPhoto(f); } });
 
 function loadImg(src) { return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; }); }
 async function loadPhoto(file) {
@@ -1183,7 +1473,9 @@ async function prep() {
   };
   const [dark, light, sample, today, espresso] = await Promise.all([set(PAL.dark), set(PAL.light), loadImg(E.sample), loadImg(E.today), loadImg(E.espresso)]);
   try { const p = localStorage.getItem(KEY + '-photo'); if (p) PHOTO = await loadImg(p); } catch {}
-  await Promise.all(['400', '450', '500', '600', '650'].map(w => document.fonts.load(`${w} 20px Alexandria`)).concat(document.fonts.load('italic 400 20px Roman'))).catch(() => {});
+  await Promise.all(['400', '450', '500', '600', '650'].map(w => document.fonts.load(`${w} 20px Alexandria`))
+    .concat(['400', '500', '700', '900'].map(w => document.fonts.load(`${w} 20px "Thmanyah Sans"`)), ['500', '700', '900'].map(w => document.fonts.load(`${w} 20px "Thmanyah Serif Display"`)))
+    .concat(document.fonts.load('italic 400 20px Roman'))).catch(() => {});
   ART = {dark:{...dark, sample, today, espresso}, light:{...light, sample, today, espresso}};
 }
 $('#logo').style.setProperty('--m', `url("${svgURL(E.logo)}")`);
